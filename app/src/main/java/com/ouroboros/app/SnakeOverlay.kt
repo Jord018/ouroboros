@@ -24,7 +24,7 @@ fun shouldShowSnake(continuousMs: Long, thresholdMinutes: Int, nowMs: Long, last
     return continuousMs >= thresholdMinutes * 60_000L && (lastShownMs == null || nowMs - lastShownMs >= restMs)
 }
 
-/** Shows the snake above the current app for about five seconds. Tapping it closes it. */
+/** Shows the snake above the current app for about eight seconds. Tapping it closes it. */
 class SnakeOverlay(private val service: AccessibilityService) {
     private val windows = service.getSystemService(WindowManager::class.java)
     private var view: View? = null
@@ -59,7 +59,7 @@ private class SnakeView(context: Context, private val onDone: () -> Unit) : View
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var progress = 0f
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = 5_000
+        duration = 8_000
         interpolator = LinearInterpolator()
         addUpdateListener {
             progress = it.animatedValue as Float
