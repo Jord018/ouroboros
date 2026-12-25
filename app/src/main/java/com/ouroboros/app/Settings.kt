@@ -22,15 +22,7 @@ suspend fun setThresholdMinutes(context: Context, minutes: Int) {
     context.settings.edit { it[THRESHOLD_MINUTES] = minutes }
 }
 
-private val WORK_KEYWORDS = stringPreferencesKey("work_keywords")
 const val DEFAULT_WORK_KEYWORDS = "งาน, ประชุม, ด่วน, meeting, deadline, urgent"
-
-fun workKeywords(context: Context): Flow<String> =
-    context.settings.data.map { it[WORK_KEYWORDS] ?: DEFAULT_WORK_KEYWORDS }
-
-suspend fun setWorkKeywords(context: Context, keywords: String) {
-    context.settings.edit { it[WORK_KEYWORDS] = keywords }
-}
 
 private fun scoreKey(date: String) = intPreferencesKey("score_$date")
 
@@ -51,20 +43,11 @@ suspend fun countNotification(context: Context, date: String, work: Boolean) {
     context.settings.edit { it[countKey(date, work)] = (it[countKey(date, work)] ?: 0) + 1 }
 }
 
-private val SNOOZE_PLAY = booleanPreferencesKey("snooze_play")
-private val SNOOZE_MINUTES = intPreferencesKey("snooze_minutes")
+// A new key on purpose: whoever had snoozing on has not agreed to removal.
+private val HIDE_REELS = booleanPreferencesKey("hide_reels")
 
-/** 1 is for demos. */
-val SNOOZE_CHOICES = listOf(1, 15, 30, 60)
+fun hideReels(context: Context): Flow<Boolean> = context.settings.data.map { it[HIDE_REELS] ?: false }
 
-data class Snooze(val on: Boolean = false, val minutes: Int = 30)
-
-fun snooze(context: Context): Flow<Snooze> =
-    context.settings.data.map { Snooze(it[SNOOZE_PLAY] ?: false, it[SNOOZE_MINUTES] ?: Snooze().minutes) }
-
-suspend fun setSnooze(context: Context, value: Snooze) {
-    context.settings.edit {
-        it[SNOOZE_PLAY] = value.on
-        it[SNOOZE_MINUTES] = value.minutes
-    }
+suspend fun setHideReels(context: Context, on: Boolean) {
+    context.settings.edit { it[HIDE_REELS] = on }
 }

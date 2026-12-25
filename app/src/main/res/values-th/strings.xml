@@ -5,7 +5,7 @@
     <string name="permission_reads">แอปดูแค่ว่าคุณเปิด Instagram, Facebook, X หรือ Reddit และเลื่อนหน้าจออยู่หรือไม่ ไม่เก็บข้อความหรือรูปของคุณ</string>
     <string name="permission_local">ข้อมูลทั้งหมดอยู่ในเครื่องนี้ แอปไม่มีสิทธิ์ใช้อินเทอร์เน็ต จึงส่งออกไปไหนไม่ได้</string>
     <string name="permission_button">เปิดการตั้งค่าการเข้าถึง</string>
-    <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนเข้าตามปกติ เว้นแต่คุณเปิดพักแจ้งเตือนเล่น</string>
+    <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนเข้าตามปกติ เว้นแต่คุณเปิดลบแจ้งเตือน reel</string>
     <string name="demo_mode">โหมดเดโม (งูออกหลังไถ 1 นาที)</string>
     <string name="doom_level">Doom Level %1$d</string>
     <string-array name="doom_moods">
@@ -37,14 +37,12 @@
     <string name="game_close">ปิด</string>
     <string name="notif_title">แจ้งเตือนงาน</string>
     <string name="notif_counts">วันนี้: งาน %1$d, เล่น %2$d</string>
-    <string name="notif_keywords">คำหรือชื่อคนของงาน: ไม่ถูกพัก และใช้ตอน AI ไม่แน่ใจ</string>
-    <string name="notif_explain">ไม่บังคับ AI ที่รันในเครื่องนี้แยกแจ้งเตือนจากแอปแชต โซเชียล และแอปงาน เป็นงานหรือเล่น ไม่เก็บหรือส่งหัวเรื่องและข้อความไปไหน ไม่ลบแจ้งเตือน และพักแจ้งเตือนเล่นเมื่อคุณเปิดเองเท่านั้น</string>
+    <string name="notif_explain">ไม่บังคับ AI ที่รันในเครื่องนี้แยกแจ้งเตือนจากแอปแชต โซเชียล และแอปงาน เป็นงานหรือเล่น ไม่เก็บหรือส่งหัวเรื่องและข้อความไปไหน และลบแจ้งเตือน reel เมื่อคุณเปิดเองเท่านั้น</string>
     <string name="notif_allow">อนุญาตให้ดูแจ้งเตือน</string>
     <string name="export_csv">ส่งออกข้อมูลเป็น CSV</string>
     <string name="pause_banking">หยุดพักเพื่อใช้แอปธนาคาร</string>
     <string name="paused_toast">หยุดพักแล้ว เปิด Ouroboros เพื่อเปิดงูอีกครั้ง</string>
     <string name="shortcut_hint">เคล็ดลับ: ตั้งครั้งเดียวแล้วเปิดปิดงูได้โดยไม่ต้องเข้าเมนู ไปที่ ตั้งค่า &gt; การเข้าถึง &gt; Ouroboros &gt; ทางลัด &gt; กดปุ่มเสียงสองปุ่มค้าง</string>
-    <string name="snooze_play">พักแจ้งเตือนเล่น</string>
-    <string name="snooze_demo">%1$d นาที (เดโม)</string>
-    <string name="snooze_note">ข้อความเล่นอาจดังหนึ่งครั้งก่อนถูกซ่อน ระหว่างที่พักแชตไว้ ข้อความใหม่ในแจ้งเตือนอันเดียวกันจะถูกซ่อนด้วย แม้เป็นเรื่องงาน ปิดสวิตช์แล้วอันที่พักไว้ไม่กลับมาทันที จะกลับมาเมื่อครบเวลา</string>
+    <string name="hide_reels">ลบแจ้งเตือน reel จากเพื่อน</string>
+    <string name="hide_reels_note">แจ้งเตือนที่ลบแล้วจะไม่กลับมา แต่ reel ยังอยู่ในแชต อาจดังหนึ่งครั้งก่อนถูกลบ และข้อความเก่าที่รวมอยู่ในแจ้งเตือนเดียวกันจะหายไปด้วย</string>
 </resources>

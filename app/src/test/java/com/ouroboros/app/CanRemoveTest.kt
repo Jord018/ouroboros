@@ -8,42 +8,48 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class CanSnoozeTest {
+class CanRemoveTest {
     private val fun_ = Result(Label.FUN, 0.01, Source.MODEL)
 
     private fun can(
         ai: Result = fun_,
         app: String = "com.discord",
         names: List<String> = listOf("Ann"),
-        text: String = "เล่นเกมกัน",
+        text: String = "Ann sent a reel by cat.daily",
         category: String? = Notification.CATEGORY_MESSAGE,
         flags: Int = 0,
         fullScreen: Boolean = false,
-    ) = canSnooze(ai, app, names, text, "boss, โปรเจกต์", category, flags, fullScreen)
+    ) = canRemove(ai, app, names, text, "boss, โปรเจกต์", category, flags, fullScreen)
 
     @Test
-    fun aChatMessageTheModelCallsPlayCanWait() {
+    fun aReelFromAFriendIsRemoved() {
         assertTrue(can())
         assertTrue(can(category = null))
+        assertTrue(can(text = "ส่ง Reel ของ cat.daily"))
+        assertTrue(can(text = "ส่งรีลให้คุณ"))
+        assertTrue(can(text = "ดูนี่ https://www.instagram.com/reel/abc123/"))
+        assertTrue(can(text = "https://www.facebook.com/share/r/abc123/"))
+        assertTrue(can(ai = Result(Label.UNSURE, 0.5, Source.FALLBACK)))
     }
 
     @Test
-    fun onlyTheModelsOwnFunVerdictSnoozes() {
+    fun otherMessagesAndSureWorkAreKept() {
+        assertFalse(can(text = "เล่นเกมกัน"))
+        assertFalse(can(text = "ตัดต่อ reel ให้เสร็จก่อนบ่าย"))
+        assertFalse(can(text = "https://www.instagram.com/p/abc123/"))
         assertFalse(can(ai = Result(Label.WORK, 0.99, Source.MODEL)))
-        assertFalse(can(ai = Result(Label.UNSURE, 0.5, Source.FALLBACK)))
-        assertFalse(can(ai = Result(Label.FUN, 0.4, Source.FALLBACK)))
     }
 
     @Test
-    fun workKeywordsInTextOrAnyNameAndWorkAppsAreNeverSnoozed() {
-        assertFalse(can(text = "boss อยากเล่นเกม"))
+    fun workKeywordsInTextOrAnyNameAndWorkAppsAreNeverRemoved() {
+        assertFalse(can(text = "boss sent a reel"))
         assertFalse(can(names = listOf("Ann", "กลุ่มโปรเจกต์")))
         assertFalse(can(app = "com.Slack"))
         assertFalse(can(app = "com.google.android.gm"))
     }
 
     @Test
-    fun systemAppsCallsAlarmsAndOngoingAreNeverSnoozed() {
+    fun systemAppsCallsAlarmsAndOngoingAreNeverRemoved() {
         assertFalse(can(app = "com.android.deskclock"))
         assertFalse(can(app = "com.android.systemui"))
         assertFalse(can(category = Notification.CATEGORY_CALL))

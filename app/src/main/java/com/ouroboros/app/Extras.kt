@@ -25,34 +25,40 @@ private val CHAT_AND_SOCIAL_APPS = setOf(
 /** Only chat, social and work apps are counted; system and other notices would swamp the numbers. */
 fun isCountedApp(app: String): Boolean = app in CHAT_AND_SOCIAL_APPS || app in WORK_APPS
 
-private val NEVER_SNOOZED_CATEGORIES = setOf(
+private val NEVER_REMOVED_CATEGORIES = setOf(
     Notification.CATEGORY_CALL, Notification.CATEGORY_MISSED_CALL, Notification.CATEGORY_ALARM,
     Notification.CATEGORY_SYSTEM, Notification.CATEGORY_REMINDER,
 )
-private const val NEVER_SNOOZED_FLAGS = Notification.FLAG_ONGOING_EVENT or
+private const val NEVER_REMOVED_FLAGS = Notification.FLAG_ONGOING_EVENT or
     Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_INSISTENT
 
+// A friend passing on a reel: the app's "sent a reel" notice or a pasted link, not any talk about reels.
+private val REEL_SHARE = Regex(
+    """(sent|shared|ส่ง|แชร์)[^\n]{0,40}(reels?|รีล)|instagram\.com/(reels?|share/reel)/|facebook\.com/(reel|share/r)/""",
+    RegexOption.IGNORE_CASE,
+)
+
 /**
- * May this notification be put aside for a while? Only chat and social messages the model itself
- * called FUN. Anything doubtful, work-related, urgent or from the system stays.
+ * May this notification be removed? It does not come back. Only a reel shared in a chat or social app.
+ * Anything the model is sure is work, work-related, urgent or from the system stays.
  */
-fun canSnooze(
+fun canRemove(
     ai: Result, app: String, names: List<String>, text: String, keywords: String,
     category: String?, flags: Int, fullScreen: Boolean,
 ): Boolean =
-    ai.source == Source.MODEL && ai.label == Label.FUN &&
+    REEL_SHARE.containsMatchIn(text) && !(ai.source == Source.MODEL && ai.label == Label.WORK) &&
         app in CHAT_AND_SOCIAL_APPS && app !in WORK_APPS &&
         !isWorkNotification(app, names.joinToString("\n"), text, keywords) &&
-        category !in NEVER_SNOOZED_CATEGORIES && flags and NEVER_SNOOZED_FLAGS == 0 && !fullScreen
+        category !in NEVER_REMOVED_CATEGORIES && flags and NEVER_REMOVED_FLAGS == 0 && !fullScreen
 
 /**
  * The on-device model decides; play only when the result is FUN. When the model was not confident,
- * the app's own rule (work apps and the user's keywords) can still claim the notification as work.
+ * the app's own rule (work apps and a few work words) can still claim the notification as work.
  */
 fun countsAsWork(ai: Result, app: String, title: String, text: String, keywords: String): Boolean =
     ai.label != Label.FUN || (ai.source == Source.FALLBACK && isWorkNotification(app, title, text, keywords))
 
-/** Work when it comes from a work app, or its title or text mentions one of the user's [keywords]. */
+/** Work when it comes from a work app, or its title or text mentions one of the [keywords]. */
 fun isWorkNotification(app: String, title: String?, text: String?, keywords: String): Boolean {
     if (app in WORK_APPS) return true
     val seen = "${title.orEmpty()}\n${text.orEmpty()}"

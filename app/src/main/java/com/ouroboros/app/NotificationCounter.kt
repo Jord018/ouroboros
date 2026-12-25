@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import notifai.NotificationAi
 
@@ -43,23 +42,20 @@ class SeenMessages {
 
 /**
  * Optional, off until the user grants notification access. Reads, counts and, only when the user
- * switches it on, snoozes play messages. Never cancels one, and never logs or stores a title or text.
+ * switches it on, removes reel notifications. Never logs or stores a title or text.
  */
 class NotificationCounter : NotificationListenerService() {
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val seen = SeenMessages()
     private var watching: Job? = null
 
-    @Volatile private var snooze = Snooze()
+    @Volatile private var hide = false
 
-    // Null until loaded: nothing is snoozed before the user's own keywords are known.
-    @Volatile private var keywords: String? = null
 
     override fun onListenerConnected() {
         watching?.cancel()
         watching = io.launch {
-            launch { workKeywords(this@NotificationCounter).collect { keywords = it } }
-            launch { snooze(this@NotificationCounter).collect { snooze = it } }
+            launch { hideReels(this@NotificationCounter).collect { hide = it } }
         }
     }
 
@@ -75,27 +71,25 @@ class NotificationCounter : NotificationListenerService() {
         val notification = sbn.notification
         val extras = notification.extras
         val (title, text) = NotificationAi.readText(extras) ?: return
-        // Also stops a snoozed message that comes back from being counted or snoozed again.
-        if (!seen.isNew(sbn.key, extras, notification.`when`)) return
-
-        val words = keywords
         val names = listOfNotNull(title, extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
-        if (snooze.on && words != null && canSnooze(
-                ai, sbn.packageName, names, text, words,
+        // Before the repost check: a reel posted again must go again.
+        if (hide && canRemove(
+                ai, sbn.packageName, names, text, DEFAULT_WORK_KEYWORDS,
                 notification.category, notification.flags, notification.fullScreenIntent != null,
             )
         ) {
-            snoozeNotification(sbn.key, snooze.minutes * 60_000L)
+            cancelNotification(sbn.key)
         }
+        if (!seen.isNew(sbn.key, extras, notification.`when`)) return
         io.launch {
-            val work = countsAsWork(ai, sbn.packageName, title, text, workKeywords(this@NotificationCounter).first())
+            val work = countsAsWork(ai, sbn.packageName, title, text, DEFAULT_WORK_KEYWORDS)
             countNotification(this@NotificationCounter, LocalDate.now().toString(), work)
         }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap?, reason: Int) {
-        // A snoozed message is still around: remember it, or its return would start the cycle again.
-        if (reason != REASON_SNOOZED) seen.forget(sbn.key)
+        // Our own removal is not the user clearing it: a repost of that message is not a new one.
+        if (reason != REASON_LISTENER_CANCEL) seen.forget(sbn.key)
     }
 }
 

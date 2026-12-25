@@ -6,7 +6,7 @@
     <string name="permission_reads">The app only checks whether you have Instagram, Facebook, X or Reddit open and are scrolling. It does not keep your messages or pictures.</string>
     <string name="permission_local">Everything stays on this phone. The app has no internet permission, so nothing can be sent anywhere.</string>
     <string name="permission_button">Open accessibility settings</string>
-    <string name="ready_body">Open a feed app and scroll as usual. Notifications arrive normally unless you turn on snoozing play notifications.</string>
+    <string name="ready_body">Open a feed app and scroll as usual. Notifications arrive normally unless you turn on removing reel notifications.</string>
     <string name="demo_mode">Demo mode (snake after 1 min)</string>
     <string name="doom_level">Doom Level %1$d</string>
     <string-array name="doom_moods">
@@ -38,14 +38,12 @@
     <string name="game_close">Close</string>
     <string name="notif_title">Work notifications</string>
     <string name="notif_counts">Today: %1$d work, %2$d play</string>
-    <string name="notif_keywords">Work keywords or names: never snoozed, and used when the AI is unsure</string>
-    <string name="notif_explain">Optional. An AI running on this phone sorts chat, social and work app notifications into work and play. Titles and text are never saved or sent anywhere. Nothing is deleted; play notifications are snoozed only if you switch that on.</string>
+    <string name="notif_explain">Optional. An AI running on this phone sorts chat, social and work app notifications into work and play. Titles and text are never saved or sent anywhere. Reel notifications are removed only if you switch that on.</string>
     <string name="notif_allow">Allow notification access</string>
     <string name="export_csv">Export data as CSV</string>
     <string name="pause_banking">Pause to use a banking app</string>
     <string name="paused_toast">Paused. Open Ouroboros to turn the snake back on.</string>
     <string name="shortcut_hint">Tip: set this up once to turn the snake on or off without menus. Settings &gt; Accessibility &gt; Ouroboros &gt; Shortcut &gt; hold both volume keys.</string>
-    <string name="snooze_play">Snooze play notifications</string>
-    <string name="snooze_demo">%1$d min (demo)</string>
-    <string name="snooze_note">A play message may still ring once before it is hidden. While a chat is snoozed, new messages in that same notification stay hidden too, even work ones. Turning this off does not bring back what is already snoozed; it returns when its time is up.</string>
+    <string name="hide_reels">Remove reel notifications from friends</string>
+    <string name="hide_reels_note">Removed notifications do not come back; the reel is still in your chat. It may ring once first, and older messages grouped in the same notification go with it.</string>
 </resources>

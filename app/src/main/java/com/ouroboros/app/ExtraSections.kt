@@ -4,21 +4,16 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,13 +55,7 @@ fun ExtraSections(today: LocalDate) {
     }
     val counts by remember(today) { notificationCounts(context, today.toString()) }
         .collectAsStateWithLifecycle(0 to 0)
-    // Loaded once, so saving while typing does not move the cursor.
-    var keywords by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { keywords = workKeywords(context).first() }
-    val snooze by remember { snooze(context) }.collectAsStateWithLifecycle(Snooze())
-    fun save(value: Snooze) {
-        scope.launch { setSnooze(context, value) }
-    }
+    val hide by remember { hideReels(context) }.collectAsStateWithLifecycle(false)
     Section {
         Text(stringResource(R.string.notif_title), style = MaterialTheme.typography.titleMedium)
         if (access) {
@@ -74,35 +63,14 @@ fun ExtraSections(today: LocalDate) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .toggleable(value = snooze.on, role = Role.Switch) { save(snooze.copy(on = it)) }
+                    .toggleable(value = hide, role = Role.Switch) { scope.launch { setHideReels(context, it) } }
                     .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.snooze_play), Modifier.weight(1f))
-                Switch(checked = snooze.on, onCheckedChange = null)
+                Text(stringResource(R.string.hide_reels), Modifier.weight(1f))
+                Switch(checked = hide, onCheckedChange = null)
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SNOOZE_CHOICES.forEach { minutes ->
-                    FilterChip(
-                        selected = snooze.minutes == minutes,
-                        onClick = { save(snooze.copy(minutes = minutes)) },
-                        label = {
-                            val id = if (minutes == 1) R.string.snooze_demo else R.string.minutes_short
-                            Text(stringResource(id, minutes))
-                        },
-                    )
-                }
-            }
-            Text(stringResource(R.string.snooze_note), style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(
-                value = keywords.orEmpty(),
-                onValueChange = {
-                    keywords = it
-                    scope.launch { setWorkKeywords(context, it) }
-                },
-                label = { Text(stringResource(R.string.notif_keywords)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Text(stringResource(R.string.hide_reels_note), style = MaterialTheme.typography.bodySmall)
         } else {
             Text(stringResource(R.string.notif_explain), style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(
