@@ -23,26 +23,36 @@
 | รายชื่อแอปที่ฟังและชนิด event | `app/src/main/res/xml/scroll_watcher_service.xml` |
 | Test 4 ข้อ | `app/src/test/java/com/ouroboros/app/` |
 
-Room, KSP, DataStore และ Coil อยู่ใน dependencies แล้ว แต่ยังไม่มีโค้ดที่เรียกใช้
+Coil อยู่ใน dependencies แล้ว แต่ยังไม่มีโค้ดที่เรียกใช้
 
 ผลทดสอบ 25 ธ.ค.:
 - `testDebugUnitTest` ผ่าน 4/4, `assembleDebug` ผ่าน, `lintDebug` 0 errors (4 warnings เรื่องเวอร์ชันใหม่กว่า)
 - Emulator Android 16: การไถถูก log และแอปนอกรายชื่อไม่ถูก log ทดสอบด้วยแอปจำลองที่ใช้ package `com.reddit.frontpage`
 
-## ยังไม่ได้ตรวจ (ทำก่อนเขียน FeedClassifier)
+## ยังไม่ได้ตรวจ (ต้องใช้มือถือจริง `FeedClassifier` ตอนนี้ยังเป็นการเดาจากชื่อ)
 
 - [ ] IG, FB, X, Reddit ตัวจริงบนมือถือเดโม: ส่ง scroll event ตอนไถ Reels ไหม ถี่แค่ไหน และ class/viewId ของหน้าฟีดกับหน้าแชตต่างกันอย่างไร
 - [ ] เปิดสิทธิ์ผ่านหน้าตั้งค่าจริง (ที่ผ่านมาเปิดผ่าน adb) รวมถึง Allow restricted settings บน Android 13+
 
+ผลจากมือถือเดโม (Realme RMX3521, Android 14) 25 ธ.ค.:
+- IG และ FB ส่ง scroll event ครบ IG Reels คือ `clips_viewer_view_pager` ปัดละ 1 event และเว้นได้ถึง 28 วินาทีตอนดูคลิป
+- FB ลบชื่อ viewId (ขึ้นเป็น `(name removed)`) และชื่อ class ถูกย่อ จึงแยกหน้าจาก FB ด้วยชื่อไม่ได้
+- IG DM (ทั้งรายชื่อและห้องแชต) คือ `android.view.View` ที่ไม่มี viewId ใช้เป็นกฎใน `FeedClassifier.kt` แล้ว
+- ยังไม่รู้: X และ Reddit ยังไม่ได้ทดสอบ (เจ้าของเครื่องไม่ได้ใช้)
+
 ## ต้องทำต่อ (วันเสาร์ 26 ธ.ค.)
 
-### 1. FeedClassifier + SessionTracker + Room (09:00–12:00)
-- [ ] นับเป็นการไถเมื่อ scroll ต่อเนื่อง เว้นไม่เกิน ~20 วินาที และไม่ใช่หน้า DM/แชต (ค่าต้องจูนบนเครื่องจริง)
-- [ ] สะสมวินาทีที่ไถ เขียนลง Room ทุกนาที ตาราง `scroll_minute`: วันที่, แอป, วินาที
-- [ ] เก็บเกณฑ์เวลาใน DataStore: ค่าเริ่ม 60 นาที, โหมดเดโม 1 นาที
+### 1. FeedClassifier + SessionTracker + Room (เสร็จ 25 ธ.ค. เหลือจูนบนเครื่องจริง)
+- [x] นับเวลาไถต่อเนื่อง เว้นไม่เกิน 45 วินาที (`SCROLL_GAP_MS`) ไม่นับหน้าแชต: `SessionTracker.kt`, `FeedClassifier.kt`
+- [x] เขียนลง Room ตาราง `scroll_minute` ทุก 60 วินาทีและเมื่อหยุดไถเกิน 45 วินาที: `ScrollDatabase.kt`
+- [x] เกณฑ์เวลาใน DataStore: `Settings.kt` (ยังไม่มีใครเรียกใช้ รอข้อ 2 และ 3)
+- [ ] จูนคำใน `CHAT_WORDS` และ `SCROLL_GAP_MS` จาก log ของแอปจริง
 - สำรอง: ถ้าแยกแชตไม่แม่น ให้นับ "อยู่ในแอปฟีด + scroll ต่อเนื่อง"
 
+ผลทดสอบ 25 ธ.ค.: unit test 12/12 (13/13 หลังจูน), `lintDebug` 0 errors, บน emulator ไถ 79 วินาทีแล้ว Room บันทึก 79 (ทดสอบโดยเพิ่ม `com.android.settings` ในรายชื่อชั่วคราว) ยังไม่ได้ให้ `code-reviewer` ตรวจ
+
 ### 2. SnakeOverlay (13:00–16:00) สำคัญที่สุดสำหรับเดโม
+- `tracker.onScroll()` ใน service คืนเวลาไถต่อเนื่องเป็น ms ให้แล้ว
 - [ ] ไถ**ต่อเนื่อง**ถึงเกณฑ์แล้วงูเดินเข้ากลางจอ ม้วนกินหาง แล้วหายไป ใน ~5 วินาที แตะปิดได้
 - [ ] ใช้หน้าต่าง `TYPE_ACCESSIBILITY_OVERLAY` จาก `ScrollWatcherService` และพักก่อนแสดงซ้ำ
 - สำรอง: `SYSTEM_ALERT_WINDOW` ถ้าไม่ขึ้นทับวิดีโอ, ภาพนิ่ง + การเคลื่อนไหวจาก Compose ถ้าไฟล์งูมาไม่ทัน
@@ -72,6 +82,14 @@ Room, KSP, DataStore และ Coil อยู่ใน dependencies แล้ว
 - Reels ที่ดูคลิปยาวอาจเว้น scroll เกิน 20 วินาที ให้เช็กตอนจูน
 - การใช้ Compose ในหน้าต่าง overlay จาก service ต้องผูก lifecycle และ saved state owner เอง
 - `lifecycle-viewmodel-compose`, `navigation-compose` และ `coroutines-test` ยังไม่ได้ใส่ เพิ่มเมื่อใช้จริง
+
+เครื่อง dev (`ken98`) ต้องแก้ environment ก่อนรัน Gradle: `ANDROID_HOME` ชี้สูงไปหนึ่งชั้น และ `PATH` มี `"` เกินที่ Tailscale ทำให้ test JVM ไม่ขึ้น
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"; $env:PATH = $env:PATH.Replace('"','')
+```
+
+เครื่องนี้มี AVD `Pixel7_x86_64` (1440×3120, ไม่มี FakeFeed) ส่วนข้อมูลข้างล่างมาจากเครื่องที่ใช้ตอน set up
 
 ทดสอบบน emulator (AVD `Pixel_API36` จอ **320×640** พิกัดปัดต้องอยู่ในจอ):
 
