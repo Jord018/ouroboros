@@ -134,6 +134,11 @@ fun HomeScreen() {
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.pause_banking)) }
         Text(
+            stringResource(R.string.shortcut_hint),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        Text(
             stringResource(R.string.ready_body),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(horizontal = 16.dp),

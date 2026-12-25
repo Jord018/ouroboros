@@ -37,11 +37,12 @@
     <string name="game_target">Yellow dot</string>
     <string name="game_close">Close</string>
     <string name="notif_title">Work notifications</string>
-    <string name="notif_counts">Today: %1$d work, %2$d other</string>
-    <string name="notif_keywords">Work keywords or names, comma separated</string>
-    <string name="notif_explain">Optional. Counts work and other notifications. Titles and text are checked on this phone and never saved. Notifications are not blocked or changed.</string>
+    <string name="notif_counts">Today: %1$d work, %2$d play</string>
+    <string name="notif_keywords">Work keywords or names, used when the AI is unsure</string>
+    <string name="notif_explain">Optional. An AI running on this phone sorts chat, social and work app notifications into work and play. Titles and text are never saved or sent anywhere. Notifications are not blocked or changed.</string>
     <string name="notif_allow">Allow notification access</string>
     <string name="export_csv">Export data as CSV</string>
     <string name="pause_banking">Pause to use a banking app</string>
     <string name="paused_toast">Paused. Open Ouroboros to turn the snake back on.</string>
+    <string name="shortcut_hint">Tip: set this up once to turn the snake on or off without menus. Settings &gt; Accessibility &gt; Ouroboros &gt; Shortcut &gt; hold both volume keys.</string>
 </resources>

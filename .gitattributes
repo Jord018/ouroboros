@@ -1,3 +1,7 @@
 gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
+
+# The model is binary; the parity test reads the TSV byte for byte.
+*.bin binary
+*.tsv text eol=lf
