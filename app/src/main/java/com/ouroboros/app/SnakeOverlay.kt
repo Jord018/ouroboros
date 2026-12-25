@@ -5,14 +5,19 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.LinearInterpolator
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -26,13 +31,18 @@ fun shouldShowSnake(continuousMs: Long, thresholdMinutes: Int, nowMs: Long, last
 
 /** Shows the snake above the current app for about eight seconds. Tapping it closes it. */
 class SnakeOverlay(private val service: AccessibilityService) {
+    private companion object {
+        const val INVITE_MS = 6_000L
+    }
+
     private val windows = service.getSystemService(WindowManager::class.java)
     private var view: View? = null
 
     fun show() {
         if (view != null) return
-        val snake = SnakeView(service, onDone = ::hide)
+        val snake = SnakeView(service, onDone = ::invite)
         snake.setOnClickListener { hide() }
+        snake.contentDescription = service.getString(R.string.overlay_description)
         // Only as tall as the ring: touches above and below still reach the app underneath.
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -43,6 +53,48 @@ class SnakeOverlay(private val service: AccessibilityService) {
         ).apply { gravity = Gravity.CENTER }
         windows.addView(snake, params)
         view = snake
+    }
+
+    /** After the snake has curled up (not when it was tapped away): offer the focus game. */
+    private fun invite() {
+        hide()
+        val card = LinearLayout(service).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 32, 48, 32)
+            background = GradientDrawable().apply {
+                setColor(Color.argb(235, 0, 0, 0))
+                cornerRadius = 48f
+            }
+        }
+        card.addView(TextView(service).apply {
+            text = service.getString(R.string.game_invite)
+            setTextColor(Color.WHITE)
+            textSize = 18f
+        })
+        card.addView(Button(service).apply {
+            text = service.getString(R.string.game_play)
+            setOnClickListener {
+                hide()
+                service.startActivity(
+                    Intent(service, GameActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        })
+        card.addView(Button(service).apply {
+            text = service.getString(R.string.game_later)
+            setOnClickListener { hide() }
+        })
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.CENTER }
+        windows.addView(card, params)
+        view = card
+        // Ignored invitations leave on their own.
+        card.postDelayed({ if (view === card) hide() }, INVITE_MS)
     }
 
     fun hide() {
@@ -92,7 +144,7 @@ private class SnakeView(context: Context, private val onDone: () -> Unit) : View
         val alpha = (255 * (1f - fade)).toInt()
 
         paint.textAlign = Paint.Align.CENTER
-        paint.color = Color.argb(alpha * 3 / 4, 0, 0, 0)
+        paint.color = Color.argb(alpha * 9 / 10, 0, 0, 0)
         canvas.drawCircle(cx, cy, ring + body * 2.2f, paint)
 
         // The head travels a straight line to the bottom of the ring, then once around it.
@@ -124,8 +176,11 @@ private class SnakeView(context: Context, private val onDone: () -> Unit) : View
 
         paint.color = Color.argb(alpha, 255, 255, 255)
         paint.textSize = ring * 0.22f
-        canvas.drawText("ไถมานานแล้ว", cx, cy - ring * 0.05f, paint)
-        canvas.drawText("พักหน่อยไหม", cx, cy + ring * 0.25f, paint)
+        canvas.drawText(context.getString(R.string.overlay_line1), cx, cy - ring * 0.05f, paint)
+        canvas.drawText(context.getString(R.string.overlay_line2), cx, cy + ring * 0.25f, paint)
+        paint.color = Color.argb(alpha * 3 / 4, 255, 255, 255)
+        paint.textSize = ring * 0.14f
+        canvas.drawText(context.getString(R.string.overlay_close), cx, cy + ring * 0.55f, paint)
     }
 
     private companion object {

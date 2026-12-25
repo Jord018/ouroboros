@@ -6,7 +6,6 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,8 +18,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +41,7 @@ class MainActivity : ComponentActivity() {
                 watcherEnabled = isWatcherEnabled(this@MainActivity)
                 onPauseOrDispose {}
             }
-            MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+            OuroborosTheme {
                 Surface(Modifier.fillMaxSize()) {
                     if (watcherEnabled) {
                         HomeScreen()
@@ -64,14 +61,21 @@ private fun PermissionScreen(onOpenSettings: () -> Unit) = MessageScreen(
     title = stringResource(R.string.permission_title),
     stringResource(R.string.permission_reads),
     stringResource(R.string.permission_local),
+    header = { Snake(level = 0) },
 ) {
     Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.permission_button))
     }
+    Text(stringResource(R.string.permission_blocked_help), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
-private fun MessageScreen(title: String, vararg paragraphs: String, action: @Composable () -> Unit = {}) {
+private fun MessageScreen(
+    title: String,
+    vararg paragraphs: String,
+    header: @Composable () -> Unit = {},
+    action: @Composable () -> Unit = {},
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -80,6 +84,7 @@ private fun MessageScreen(title: String, vararg paragraphs: String, action: @Com
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
+        header()
         Text(title, style = MaterialTheme.typography.headlineMedium)
         paragraphs.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
         action()

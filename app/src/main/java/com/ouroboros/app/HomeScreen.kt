@@ -3,6 +3,8 @@ package com.ouroboros.app
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -28,9 +32,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -39,7 +45,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.sin
 import kotlinx.coroutines.launch
 
@@ -66,46 +71,74 @@ fun HomeScreen() {
     val todaySeconds = week.last().second
     val level = doomLevel(todaySeconds, threshold)
 
+    val demo = threshold == DEMO_THRESHOLD_MINUTES
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(R.string.doom_level, level), style = MaterialTheme.typography.headlineMedium)
-        Text(stringArrayResource(R.array.doom_moods)[level], style = MaterialTheme.typography.bodyLarge)
-        Snake(level)
-        Text(stringResource(R.string.today_minutes, todaySeconds / 60), style = MaterialTheme.typography.titleLarge)
-
-        Text(stringResource(R.string.week_title), style = MaterialTheme.typography.titleMedium)
-        WeekChart(week)
-
-        Text(stringResource(R.string.threshold_title), style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            THRESHOLD_CHOICES.forEach { minutes ->
-                FilterChip(
-                    selected = threshold == minutes,
-                    onClick = { save(minutes) },
-                    label = { Text(stringResource(R.string.minutes_short, minutes)) },
-                )
+        Section {
+            Text(stringResource(R.string.doom_level, level), style = MaterialTheme.typography.titleMedium)
+            Snake(level)
+            Text(
+                stringResource(R.string.today_minutes, todaySeconds / 60),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Text(stringArrayResource(R.array.doom_moods)[level], style = MaterialTheme.typography.bodyLarge)
+        }
+        Section {
+            Text(stringResource(R.string.week_title), style = MaterialTheme.typography.titleMedium)
+            WeekChart(week)
+        }
+        Section {
+            Text(stringResource(R.string.threshold_title), style = MaterialTheme.typography.titleMedium)
+            // FlowRow: large system fonts wrap the chips instead of clipping them.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                THRESHOLD_CHOICES.forEach { minutes ->
+                    FilterChip(
+                        selected = threshold == minutes,
+                        enabled = !demo,
+                        onClick = { save(minutes) },
+                        label = { Text(stringResource(R.string.minutes_short, minutes)) },
+                    )
+                }
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = demo, role = Role.Switch) {
+                        save(if (it) DEMO_THRESHOLD_MINUTES else DEFAULT_THRESHOLD_MINUTES)
+                    }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.demo_mode), Modifier.weight(1f))
+                Switch(checked = demo, onCheckedChange = null)
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.demo_mode), Modifier.weight(1f))
-            Switch(
-                checked = threshold == DEMO_THRESHOLD_MINUTES,
-                onCheckedChange = { save(if (it) DEMO_THRESHOLD_MINUTES else DEFAULT_THRESHOLD_MINUTES) },
-            )
-        }
-        Text(stringResource(R.string.ready_body), style = MaterialTheme.typography.bodySmall)
+        ExtraSections(today)
+        Text(
+            stringResource(R.string.ready_body),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+    }
+}
+
+@Composable
+fun Section(content: @Composable ColumnScope.() -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }
 
 /** Long and bright when fresh, short, grey, flat and sleepy when worn out. */
 @Composable
-private fun Snake(level: Int) {
+fun Snake(level: Int) {
     val description = stringResource(R.string.snake_description, level)
     Canvas(
         Modifier
@@ -115,7 +148,7 @@ private fun Snake(level: Int) {
     ) {
         val segments = 36 - 6 * level
         val radius = 16.dp.toPx()
-        val step = (size.width - 2 * radius) / 36
+        val step = (size.width - 3 * radius) / 36
         val start = (size.width - step * segments) / 2
         val body = lerp(Color(0xFF4CAF50), Color(0xFF8D9A7A), level / 4f)
         fun spot(i: Int) = Offset(
@@ -138,18 +171,22 @@ private fun Snake(level: Int) {
 
 @Composable
 private fun WeekChart(week: List<Pair<LocalDate, Int>>) {
-    val bar = MaterialTheme.colorScheme.primary
-    val dayName = remember { DateTimeFormatter.ofPattern("EE", Locale.forLanguageTag("th")) }
+    val todayBar = MaterialTheme.colorScheme.primary
+    val otherBar = todayBar.copy(alpha = 0.4f)
+    val todayLabel = stringResource(R.string.today)
+    val locale = LocalConfiguration.current.locales[0]
+    val dayName = remember(locale) { DateTimeFormatter.ofPattern("EE", locale) }
     val most = maxOf(week.maxOf { it.second }, 60)
     Row(Modifier.fillMaxWidth()) {
-        week.forEach { (day, seconds) ->
+        week.forEachIndexed { index, (day, seconds) ->
+            val isToday = index == week.lastIndex
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${seconds / 60}", style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 Canvas(Modifier.fillMaxWidth().height(96.dp).padding(horizontal = 6.dp, vertical = 4.dp)) {
                     val tall = (size.height * seconds / most).coerceAtLeast(2.dp.toPx())
-                    drawRoundRect(bar, Offset(0f, size.height - tall), Size(size.width, tall), CornerRadius(4.dp.toPx()))
+                    drawRoundRect(if (isToday) todayBar else otherBar, Offset(0f, size.height - tall), Size(size.width, tall), CornerRadius(4.dp.toPx()))
                 }
-                Text(dayName.format(day), style = MaterialTheme.typography.labelSmall)
+                Text(if (isToday) todayLabel else dayName.format(day), style = MaterialTheme.typography.labelSmall)
             }
         }
     }

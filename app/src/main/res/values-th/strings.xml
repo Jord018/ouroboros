@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_description">ดูว่ากำลังไถฟีดใน Instagram, Facebook, X หรือ Reddit อยู่หรือไม่ ข้อมูลเก็บในเครื่องนี้เท่านั้น</string>
+    <string name="permission_title">ให้งูช่วยดูเวลาไถฟีด</string>
+    <string name="permission_reads">แอปดูแค่ว่าคุณเปิด Instagram, Facebook, X หรือ Reddit และเลื่อนหน้าจออยู่หรือไม่ ไม่เก็บข้อความหรือรูปของคุณ</string>
+    <string name="permission_local">ข้อมูลทั้งหมดอยู่ในเครื่องนี้ แอปไม่มีสิทธิ์ใช้อินเทอร์เน็ต จึงส่งออกไปไหนไม่ได้</string>
+    <string name="permission_button">เปิดการตั้งค่าการเข้าถึง</string>
+    <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนยังเข้าตามปกติ</string>
+    <string name="demo_mode">โหมดเดโม (งูออกหลังไถ 1 นาที)</string>
+    <string name="doom_level">Doom Level %1$d</string>
+    <string-array name="doom_moods">
+        <item>งูตัวยาว สดชื่นดี</item>
+        <item>งูยังสบายดี</item>
+        <item>งูเริ่มล้า</item>
+        <item>งูเหนื่อยแล้ว พักสายตาหน่อยไหม</item>
+        <item>งูหมดแรง วันนี้ไถมาเยอะแล้ว</item>
+    </string-array>
+    <string name="snake_description">รูปงูที่ระดับ %1$d จาก 4</string>
+    <string name="today_minutes">ไถวันนี้ %1$d นาที</string>
+    <string name="week_title">7 วันล่าสุด (นาที)</string>
+    <string name="threshold_title">ให้งูออกมาเมื่อไถต่อเนื่อง</string>
+    <string name="minutes_short">%1$d นาที</string>
+    <string name="today">วันนี้</string>
+    <string name="permission_blocked_help">ถ้าเปิดไม่ได้: ไปที่ ตั้งค่า &gt; แอป &gt; Ouroboros &gt; เมนู ⋮ &gt; อนุญาตการตั้งค่าที่ถูกจำกัด</string>
+    <string name="overlay_description">ไถมานานแล้ว พักหน่อยไหม แตะเพื่อปิด</string>
+    <string name="overlay_line1">ไถมานานแล้ว</string>
+    <string name="overlay_line2">พักหน่อยไหม</string>
+    <string name="overlay_close">แตะเพื่อปิด</string>
+    <string name="game_title">เกมโฟกัส</string>
+    <string name="game_best">คะแนนสูงสุดวันนี้: %1$d</string>
+    <string name="game_play">เล่น 30 วินาที</string>
+    <string name="game_invite">พักด้วยเกมโฟกัสสั้นๆ ไหม</string>
+    <string name="game_later">ไว้ก่อน</string>
+    <string name="game_instruction">แตะจุดสีเหลือง</string>
+    <string name="game_status">%1$d วินาที · คะแนน %2$d</string>
+    <string name="game_target">จุดสีเหลือง</string>
+    <string name="game_close">ปิด</string>
+    <string name="notif_title">แจ้งเตือนงาน</string>
+    <string name="notif_counts">วันนี้: งาน %1$d, อื่นๆ %2$d</string>
+    <string name="notif_keywords">คำหรือชื่อคนของงาน คั่นด้วยจุลภาค</string>
+    <string name="notif_explain">ไม่บังคับ นับแจ้งเตือนงานและอื่นๆ หัวเรื่องและข้อความตรวจในเครื่องนี้และไม่ถูกเก็บ ไม่บล็อกหรือแก้แจ้งเตือน</string>
+    <string name="notif_allow">อนุญาตให้ดูแจ้งเตือน</string>
+    <string name="export_csv">ส่งออกข้อมูลเป็น CSV</string>
+</resources>

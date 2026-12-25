@@ -10,3 +10,6 @@ captures/
 .cxx/
 *.keystore
 *.jks
+
+# The project plan stays on this machine only.
+*.pdf

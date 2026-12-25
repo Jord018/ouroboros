@@ -1,24 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ouroboros</string>
-    <string name="service_description">ดูว่ากำลังไถฟีดใน Instagram, Facebook, X หรือ Reddit อยู่หรือไม่ ข้อมูลเก็บในเครื่องนี้เท่านั้น</string>
-    <string name="permission_title">ให้งูช่วยดูเวลาไถฟีด</string>
-    <string name="permission_reads">แอปดูแค่ว่าคุณเปิด Instagram, Facebook, X หรือ Reddit และเลื่อนหน้าจออยู่หรือไม่ ไม่เก็บข้อความหรือรูปของคุณ</string>
-    <string name="permission_local">ข้อมูลทั้งหมดอยู่ในเครื่องนี้ แอปไม่มีสิทธิ์ใช้อินเทอร์เน็ต จึงส่งออกไปไหนไม่ได้</string>
-    <string name="permission_button">เปิดการตั้งค่าการเข้าถึง</string>
-    <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนยังเข้าตามปกติ</string>
-    <string name="demo_mode">โหมดเดโม (งูออกหลังไถ 1 นาที)</string>
+    <string name="app_name" translatable="false">Ouroboros</string>
+    <string name="service_description">Checks whether you are scrolling a feed in Instagram, Facebook, X or Reddit. The data stays on this phone.</string>
+    <string name="permission_title">Let the snake watch your scrolling</string>
+    <string name="permission_reads">The app only checks whether you have Instagram, Facebook, X or Reddit open and are scrolling. It does not keep your messages or pictures.</string>
+    <string name="permission_local">Everything stays on this phone. The app has no internet permission, so nothing can be sent anywhere.</string>
+    <string name="permission_button">Open accessibility settings</string>
+    <string name="ready_body">Open a feed app and scroll as usual. Notifications still arrive normally.</string>
+    <string name="demo_mode">Demo mode (snake after 1 min)</string>
     <string name="doom_level">Doom Level %1$d</string>
     <string-array name="doom_moods">
-        <item>งูตัวยาว สดชื่นดี</item>
-        <item>งูยังสบายดี</item>
-        <item>งูเริ่มล้า</item>
-        <item>งูเหนื่อยแล้ว พักสายตาหน่อยไหม</item>
-        <item>งูหมดแรง วันนี้ไถมาเยอะแล้ว</item>
+        <item>Long and fresh</item>
+        <item>Still doing fine</item>
+        <item>Getting tired</item>
+        <item>Worn out. Rest your eyes?</item>
+        <item>Exhausted. That was a lot of scrolling today.</item>
     </string-array>
-    <string name="snake_description">รูปงูที่ระดับ %1$d จาก 4</string>
-    <string name="today_minutes">ไถวันนี้ %1$d นาที</string>
-    <string name="week_title">7 วันล่าสุด (นาที)</string>
-    <string name="threshold_title">ให้งูออกมาเมื่อไถต่อเนื่อง</string>
-    <string name="minutes_short">%1$d น.</string>
+    <string name="snake_description">Snake at level %1$d of 4</string>
+    <string name="today_minutes">%1$d min scrolled today</string>
+    <string name="week_title">Last 7 days (minutes)</string>
+    <string name="threshold_title">Show the snake after scrolling non-stop for</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="today">Today</string>
+    <string name="permission_blocked_help">Can\'t turn it on? Go to Settings &gt; Apps &gt; Ouroboros &gt; ⋮ menu &gt; Allow restricted settings</string>
+    <string name="overlay_description">Long scroll. Take a break? Tap to close.</string>
+    <string name="overlay_line1">Long scroll!</string>
+    <string name="overlay_line2">Take a break?</string>
+    <string name="overlay_close">Tap to close</string>
+    <string name="game_title">Focus game</string>
+    <string name="game_best">Today\'s best: %1$d</string>
+    <string name="game_play">Play 30 seconds</string>
+    <string name="game_invite">Reset your focus with a quick game?</string>
+    <string name="game_later">Not now</string>
+    <string name="game_instruction">Tap the yellow dot</string>
+    <string name="game_status">%1$d s · score %2$d</string>
+    <string name="game_target">Yellow dot</string>
+    <string name="game_close">Close</string>
+    <string name="notif_title">Work notifications</string>
+    <string name="notif_counts">Today: %1$d work, %2$d other</string>
+    <string name="notif_keywords">Work keywords or names, comma separated</string>
+    <string name="notif_explain">Optional. Counts work and other notifications. Titles and text are checked on this phone and never saved. Notifications are not blocked or changed.</string>
+    <string name="notif_allow">Allow notification access</string>
+    <string name="export_csv">Export data as CSV</string>
 </resources>
