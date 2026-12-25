@@ -1,6 +1,7 @@
 package com.ouroboros.app
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -48,4 +49,22 @@ fun notificationCounts(context: Context, date: String): Flow<Pair<Int, Int>> =
 
 suspend fun countNotification(context: Context, date: String, work: Boolean) {
     context.settings.edit { it[countKey(date, work)] = (it[countKey(date, work)] ?: 0) + 1 }
+}
+
+private val SNOOZE_PLAY = booleanPreferencesKey("snooze_play")
+private val SNOOZE_MINUTES = intPreferencesKey("snooze_minutes")
+
+/** 1 is for demos. */
+val SNOOZE_CHOICES = listOf(1, 15, 30, 60)
+
+data class Snooze(val on: Boolean = false, val minutes: Int = 30)
+
+fun snooze(context: Context): Flow<Snooze> =
+    context.settings.data.map { Snooze(it[SNOOZE_PLAY] ?: false, it[SNOOZE_MINUTES] ?: Snooze().minutes) }
+
+suspend fun setSnooze(context: Context, value: Snooze) {
+    context.settings.edit {
+        it[SNOOZE_PLAY] = value.on
+        it[SNOOZE_MINUTES] = value.minutes
+    }
 }

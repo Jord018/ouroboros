@@ -10,6 +10,7 @@ import android.service.notification.StatusBarNotification
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -41,30 +42,60 @@ class SeenMessages {
 }
 
 /**
- * Optional, off until the user grants notification access. Only reads: it never cancels, snoozes or
- * changes a notification, and never logs or stores a title or text.
+ * Optional, off until the user grants notification access. Reads, counts and, only when the user
+ * switches it on, snoozes play messages. Never cancels one, and never logs or stores a title or text.
  */
 class NotificationCounter : NotificationListenerService() {
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
     private val seen = SeenMessages()
+    private var watching: Job? = null
+
+    @Volatile private var snooze = Snooze()
+
+    // Null until loaded: nothing is snoozed before the user's own keywords are known.
+    @Volatile private var keywords: String? = null
+
+    override fun onListenerConnected() {
+        watching?.cancel()
+        watching = io.launch {
+            launch { workKeywords(this@NotificationCounter).collect { keywords = it } }
+            launch { snooze(this@NotificationCounter).collect { snooze = it } }
+        }
+    }
+
+    override fun onDestroy() {
+        watching?.cancel()
+        super.onDestroy()
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!isCountedApp(sbn.packageName)) return
         // Null for ongoing notices, group summaries, our own and ones without text.
         val ai = NotificationAi.classify(this, sbn) ?: return
-        val extras = sbn.notification.extras
+        val notification = sbn.notification
+        val extras = notification.extras
         val (title, text) = NotificationAi.readText(extras) ?: return
-        if (!seen.isNew(sbn.key, extras, sbn.notification.`when`)) return
+        // Also stops a snoozed message that comes back from being counted or snoozed again.
+        if (!seen.isNew(sbn.key, extras, notification.`when`)) return
+
+        val words = keywords
+        val names = listOfNotNull(title, extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        if (snooze.on && words != null && canSnooze(
+                ai, sbn.packageName, names, text, words,
+                notification.category, notification.flags, notification.fullScreenIntent != null,
+            )
+        ) {
+            snoozeNotification(sbn.key, snooze.minutes * 60_000L)
+        }
         io.launch {
-            val keywords = workKeywords(this@NotificationCounter).first()
-            val work = countsAsWork(ai, sbn.packageName, title, text, keywords)
+            val work = countsAsWork(ai, sbn.packageName, title, text, workKeywords(this@NotificationCounter).first())
             countNotification(this@NotificationCounter, LocalDate.now().toString(), work)
         }
     }
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        seen.forget(sbn.key)
+    override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap?, reason: Int) {
+        // A snoozed message is still around: remember it, or its return would start the cycle again.
+        if (reason != REASON_SNOOZED) seen.forget(sbn.key)
     }
 }
 

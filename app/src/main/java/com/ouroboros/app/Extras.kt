@@ -1,5 +1,6 @@
 package com.ouroboros.app
 
+import android.app.Notification
 import notifai.Label
 import notifai.Result
 import notifai.Source
@@ -23,6 +24,26 @@ private val CHAT_AND_SOCIAL_APPS = setOf(
 
 /** Only chat, social and work apps are counted; system and other notices would swamp the numbers. */
 fun isCountedApp(app: String): Boolean = app in CHAT_AND_SOCIAL_APPS || app in WORK_APPS
+
+private val NEVER_SNOOZED_CATEGORIES = setOf(
+    Notification.CATEGORY_CALL, Notification.CATEGORY_MISSED_CALL, Notification.CATEGORY_ALARM,
+    Notification.CATEGORY_SYSTEM, Notification.CATEGORY_REMINDER,
+)
+private const val NEVER_SNOOZED_FLAGS = Notification.FLAG_ONGOING_EVENT or
+    Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_INSISTENT
+
+/**
+ * May this notification be put aside for a while? Only chat and social messages the model itself
+ * called FUN. Anything doubtful, work-related, urgent or from the system stays.
+ */
+fun canSnooze(
+    ai: Result, app: String, names: List<String>, text: String, keywords: String,
+    category: String?, flags: Int, fullScreen: Boolean,
+): Boolean =
+    ai.source == Source.MODEL && ai.label == Label.FUN &&
+        app in CHAT_AND_SOCIAL_APPS && app !in WORK_APPS &&
+        !isWorkNotification(app, names.joinToString("\n"), text, keywords) &&
+        category !in NEVER_SNOOZED_CATEGORIES && flags and NEVER_SNOOZED_FLAGS == 0 && !fullScreen
 
 /**
  * The on-device model decides; play only when the result is FUN. When the model was not confident,
