@@ -8,6 +8,10 @@ fun doomLevel(todaySeconds: Int, thresholdMinutes: Int): Int {
     return listOf(25, 50, 100, 150).count { percent >= it }
 }
 
+/** [seconds] as a share of the threshold, 0f..1f. */
+fun fillFraction(seconds: Int, thresholdMinutes: Int): Float =
+    (seconds / (thresholdMinutes * 60f)).coerceIn(0f, 1f)
+
 /**
  * How the last seven days compare with the seven before, in percent. Null without an earlier week.
  * ponytail: a partly recorded earlier week reads as less scrolling; needs an install date to fix.

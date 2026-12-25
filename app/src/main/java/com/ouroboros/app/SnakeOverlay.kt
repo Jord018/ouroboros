@@ -6,12 +6,14 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.LinearInterpolator
@@ -105,16 +107,23 @@ class SnakeOverlay(private val service: AccessibilityService) {
 
 /**
  * Walks in from the left, curls into a ring, bites its tail, then fades.
- * ponytail: placeholder art drawn from circles; swap onDraw for the mascot frames when they arrive.
+ * The art is one straight snake (tail left, head right) bent along the path as a mesh.
  */
 private class SnakeView(context: Context, private val onDone: () -> Unit) : View(context) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val snake = BitmapFactory.decodeResource(resources, R.drawable.snake_strip)
+    private val mesh = FloatArray((COLUMNS + 1) * 2 * 2)
     private var progress = 0f
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 8_000
         interpolator = LinearInterpolator()
         addUpdateListener {
+            val before = progress
             progress = it.animatedValue as Float
+            if (before < BITE && progress >= BITE) {
+                Sounds.play(R.raw.snake_bite)
+                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            }
             invalidate()
         }
         addListener(object : AnimatorListenerAdapter() {
@@ -127,6 +136,7 @@ private class SnakeView(context: Context, private val onDone: () -> Unit) : View
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         animator.start()
+        Sounds.play(R.raw.snake_in)
     }
 
     override fun onDetachedFromWindow() {
@@ -137,42 +147,39 @@ private class SnakeView(context: Context, private val onDone: () -> Unit) : View
     override fun onDraw(canvas: Canvas) {
         val cx = width / 2f
         val cy = height / 2f
-        val ring = min(width, height) * 0.32f
-        val body = ring * 0.17f
+        val ring = min(width, height) * 0.4f
         val fade = ((progress - 0.85f) / 0.15f).coerceIn(0f, 1f)
         canvas.scale(1f - 0.4f * fade, 1f - 0.4f * fade, cx, cy)
         val alpha = (255 * (1f - fade)).toInt()
 
         paint.textAlign = Paint.Align.CENTER
         paint.color = Color.argb(alpha * 9 / 10, 0, 0, 0)
-        canvas.drawCircle(cx, cy, ring + body * 2.2f, paint)
+        canvas.drawCircle(cx, cy, ring * 1.2f, paint)
 
-        // The head travels a straight line to the bottom of the ring, then once around it.
-        val line = cx
+        // The snout travels a straight line to the top of the ring, then once around it to the tail.
         val around = (2 * PI).toFloat() * ring
-        val head = (progress / 0.7f).coerceAtMost(1f) * (line + around)
-        val spin = ((progress - 0.7f) / 0.3f).coerceAtLeast(0f) * around * 0.25f
-        for (i in SEGMENTS downTo 0) {
-            val at = head + spin - i * around * 0.99f / SEGMENTS
-            val x: Float
-            val y: Float
-            if (at < line) {
-                x = cx - (line - at)
-                y = cy + ring + sin(at / body) * body * 0.4f
-            } else {
-                val angle = PI.toFloat() / 2 - (at - line) / ring
-                x = cx + ring * cos(angle)
-                y = cy + ring * sin(angle)
-            }
-            val radius = if (i == 0) body * 1.3f else body * (1f - 0.6f * i / SEGMENTS)
-            paint.color = if (i % 2 == 0) Color.rgb(76, 175, 80) else Color.rgb(139, 195, 74)
-            paint.alpha = alpha
-            canvas.drawCircle(x, y, radius, paint)
-            if (i == 0) {
-                paint.color = Color.argb(alpha, 20, 20, 20)
-                canvas.drawCircle(x, y - body * 0.4f, body * 0.3f, paint)
-            }
+        val snout = (progress / BITE).coerceAtMost(1f) * (cx + around) +
+            ((progress - BITE) / (1f - BITE)).coerceAtLeast(0f) * around * 0.25f
+        val length = around / (SNOUT - TAIL_IN_MOUTH)
+        val thick = length * snake.height / snake.width
+        for (i in 0..COLUMNS) {
+            val at = snout + (i.toFloat() / COLUMNS - SNOUT) * length - cx
+            // Unit vector pointing out of the ring, or up while still on the line.
+            val angle = at.coerceAtLeast(0f) / ring
+            val outX = sin(angle)
+            val outY = -cos(angle)
+            val x = cx + ring * outX + at.coerceAtMost(0f)
+            // The wriggle dies out as the body reaches the ring.
+            val y = cy + ring * outY + sin(at / ring * 6f) * ring * 0.05f * (-at / ring).coerceIn(0f, 1f)
+            val top = i * 2
+            val bottom = (COLUMNS + 1 + i) * 2
+            mesh[top] = x + outX * thick * SPINE
+            mesh[top + 1] = y + outY * thick * SPINE
+            mesh[bottom] = x - outX * thick * (1f - SPINE)
+            mesh[bottom + 1] = y - outY * thick * (1f - SPINE)
         }
+        paint.alpha = alpha
+        canvas.drawBitmapMesh(snake, COLUMNS, 1, mesh, 0, null, 0, paint)
 
         paint.color = Color.argb(alpha, 255, 255, 255)
         paint.textSize = ring * 0.22f
@@ -184,6 +191,15 @@ private class SnakeView(context: Context, private val onDone: () -> Unit) : View
     }
 
     private companion object {
-        const val SEGMENTS = 40
+        const val COLUMNS = 120
+
+        // The moment, out of 1, when the snake reaches its own tail.
+        const val BITE = 0.7f
+
+        // Where things are in snake_strip: the snout and the part of the tail held in the mouth, as
+        // shares of its length, and the line that follows the path, as a share of its height.
+        const val SNOUT = 0.9825f
+        const val TAIL_IN_MOUTH = 0.02f
+        const val SPINE = 75f / 205f
     }
 }

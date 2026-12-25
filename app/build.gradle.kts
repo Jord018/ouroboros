@@ -18,6 +18,14 @@ android {
         versionName = "0.1.0"
     }
 
+    buildTypes {
+        release {
+            // Demo only: signed with the debug key so it installs over a debug build. Compose is far
+            // smoother in a release build. Needs a real key before publishing anywhere.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

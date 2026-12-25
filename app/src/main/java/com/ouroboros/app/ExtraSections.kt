@@ -4,11 +4,12 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -33,21 +34,28 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** The plan's "if there is time" features: focus game, work notifications and CSV export. */
 @Composable
-fun ExtraSections(today: LocalDate) {
+fun GameSection(today: LocalDate) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-
     val best by remember(today) { bestScore(context, today.toString()) }.collectAsStateWithLifecycle(0)
-    Section {
-        Text(stringResource(R.string.game_title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.game_best, best))
-        Button(onClick = { context.startActivity(Intent(context, GameActivity::class.java)) }, Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.game_play))
+    Section(color = LevelBackground[1]) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SnakePortrait(R.drawable.snake_head_1, LevelFill[1], 112.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.game_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.game_best, best))
+            }
+        }
+        BouncyButton(stringResource(R.string.game_play)) {
+            context.startActivity(Intent(context, GameActivity::class.java))
         }
     }
+}
 
+@Composable
+fun NotificationSection(today: LocalDate) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var access by remember { mutableStateOf(isNotificationAccessOn(context)) }
     LifecycleResumeEffect(Unit) {
         access = isNotificationAccessOn(context)
@@ -79,7 +87,12 @@ fun ExtraSections(today: LocalDate) {
             ) { Text(stringResource(R.string.notif_allow)) }
         }
     }
+}
 
+@Composable
+fun ExportButton(today: LocalDate) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     // The system file picker: the user chooses where it goes, so no storage permission.
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) scope.launch {

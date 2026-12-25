@@ -1,33 +1,38 @@
 package com.ouroboros.app
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+/** Near-black for text and controls, also on the pastel hero whatever the level. */
+val Ink = Color(0xFF101012)
+
 private val Light = lightColorScheme(
-    primary = Color(0xFF2E6B30),
+    primary = Ink,
     onPrimary = Color.White,
-    secondaryContainer = Color(0xFFCDEBC4),
-    onSecondaryContainer = Color(0xFF0C2008),
-    background = Color(0xFFF7FBF2),
-    surface = Color(0xFFF7FBF2),
-    surfaceContainerHighest = Color(0xFFE6EFDF),
+    secondaryContainer = Ink,
+    onSecondaryContainer = Color.White,
+    background = Color.White,
+    onBackground = Ink,
+    surface = Color.White,
+    onSurface = Ink,
+    onSurfaceVariant = Color(0xFF65676B),
+    surfaceContainerHighest = Color(0xFFF4F4F6),
+    surfaceContainer = Color.White,
+    outline = Color(0xFF8A8D91),
+    outlineVariant = Color(0xFFDBDBDB),
+    error = Color(0xFFC62828),
 )
 
-private val Dark = darkColorScheme(
-    primary = Color(0xFF9CD68F),
-    onPrimary = Color(0xFF00390A),
-    secondaryContainer = Color(0xFF2F4A2A),
-    onSecondaryContainer = Color(0xFFCDEBC4),
-    background = Color(0xFF11140F),
-    surface = Color(0xFF11140F),
-    surfaceContainerHighest = Color(0xFF262B23),
+/** Indexed by doom level 0..4. */
+val LevelBackground = listOf(
+    Color(0xFFF3EEFF), Color(0xFFE9F6FF), Color(0xFFFFF6E0), Color(0xFFFFEDE6), Color(0xFFEFEFF2),
+)
+val LevelFill = listOf(
+    Color(0xFFDCCBFF), Color(0xFFBFE3FF), Color(0xFFFFE0A3), Color(0xFFFFC9B5), Color(0xFFD3D3DA),
 )
 
-/** Green to match the snake, instead of Material's default purple. */
+/** Light only: white with near-black, pastel colours come from the doom level. */
 @Composable
-fun OuroborosTheme(content: @Composable () -> Unit) =
-    MaterialTheme(if (isSystemInDarkTheme()) Dark else Light, content = content)
+fun OuroborosTheme(content: @Composable () -> Unit) = MaterialTheme(Light, content = content)

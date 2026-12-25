@@ -2,6 +2,7 @@ package com.ouroboros.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -45,7 +46,11 @@ private const val DOTS = 9
 class GameActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        Sounds.load(this, R.raw.game_hit, R.raw.game_done)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
         setContent {
             OuroborosTheme {
                 Surface(Modifier.fillMaxSize()) { Game(onClose = ::finish) }
@@ -66,6 +71,7 @@ private fun Game(onClose: () -> Unit) {
             delay(1_000)
             left--
         }
+        Sounds.play(R.raw.game_done)
         saveScore(context, LocalDate.now().toString(), score)
     }
 
@@ -88,11 +94,12 @@ private fun Game(onClose: () -> Unit) {
                                 .aspectRatio(1f)
                                 .clip(CircleShape)
                                 // Differs in lightness as well as hue, for colour-blind players.
-                                .background(if (dot == odd) Color(0xFFFFC107) else Color(0xFF2E6B30))
+                                .background(if (dot == odd) Color(0xFFFFC107) else Color(0xFFE4E4E8))
                                 .semantics { if (dot == odd) contentDescription = description }
                                 .clickable {
                                     if (dot == odd) {
                                         score++
+                                        Sounds.play(R.raw.game_hit)
                                         odd = (odd + 1 + Random.nextInt(DOTS - 1)) % DOTS
                                     }
                                 },

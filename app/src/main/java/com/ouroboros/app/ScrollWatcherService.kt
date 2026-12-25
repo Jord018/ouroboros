@@ -32,6 +32,7 @@ class ScrollWatcherService : AccessibilityService() {
 
     override fun onServiceConnected() {
         running = this
+        Sounds.load(this, R.raw.snake_in, R.raw.snake_bite)
         thresholdWatch?.cancel()
         thresholdWatch = io.launch { thresholdMinutes(this@ScrollWatcherService).collect { thresholdMinutes = it } }
     }
