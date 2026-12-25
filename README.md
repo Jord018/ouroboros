@@ -22,7 +22,4 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## สถานะ
 
-- [x] โปรเจกต์ Compose, หน้าขอสิทธิ์, `ScrollWatcherService` log ชื่อแอปและ scroll
-- [ ] FeedClassifier + SessionTracker + Room
-- [ ] SnakeOverlay
-- [ ] หน้าแรก: งูตาม Doom Level, กราฟ 7 วัน, ตั้งค่าเกณฑ์
+ดู [docs/STATUS.md](docs/STATUS.md)
