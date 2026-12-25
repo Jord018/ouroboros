@@ -25,6 +25,8 @@ class ScrollWatcherService : AccessibilityService() {
     private val saveAfterPause = Runnable { save() }
     private val snake by lazy { SnakeOverlay(this) }
     private var lastShownMs: Long? = null
+    private var warning = 0
+    private var nudged = 0
     private var thresholdWatch: Job? = null
 
     @Volatile
@@ -50,9 +52,14 @@ class ScrollWatcherService : AccessibilityService() {
         val continuousMs = tracker.onScroll(app, now, isChatScreen(app, className, viewId))
         Log.d(TAG, "continuous=${continuousMs / 1000}s")
         if (shouldShowSnake(continuousMs, thresholdMinutes, now, lastShownMs)) {
+            warning = nextWarning(warning, continuousMs, now, lastShownMs)
             lastShownMs = now
-            snake.show()
+            snake.show(warning, (continuousMs / 60_000).toInt())
         }
+
+        val due = nudgesDue(continuousMs, thresholdMinutes)
+        if (due > nudged) snake.nudge(due - 1)
+        nudged = due
 
         handler.removeCallbacks(saveAfterPause)
         handler.postDelayed(saveAfterPause, SCROLL_GAP_MS)

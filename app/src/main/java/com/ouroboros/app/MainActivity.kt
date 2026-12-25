@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -71,7 +69,7 @@ private fun PermissionScreen(onOpenSettings: () -> Unit) = MessageScreen(
     stringResource(R.string.permission_reads),
     stringResource(R.string.permission_local),
     header = {
-        Image(painterResource(R.drawable.snake_0), contentDescription = null, modifier = Modifier.size(220.dp))
+        SnakeLoop("0", Modifier.size(220.dp))
     },
 ) {
     BouncyButton(stringResource(R.string.permission_button), onOpenSettings)

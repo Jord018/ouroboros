@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Ouroboros</string>
-    <string name="service_description">Checks whether you are scrolling a feed in Instagram, Facebook, X or Reddit. The data stays on this phone.</string>
+    <string name="service_description">Checks whether you are scrolling a feed in Instagram, Facebook, TikTok, X or Reddit. The data stays on this phone.</string>
     <string name="permission_title">Let the snake watch your scrolling</string>
-    <string name="permission_reads">The app only checks whether you have Instagram, Facebook, X or Reddit open and are scrolling. It does not keep your messages or pictures.</string>
+    <string name="permission_reads">The app only checks whether you have Instagram, Facebook, TikTok, X or Reddit open and are scrolling. It does not keep your messages or pictures.</string>
     <string name="permission_local">Everything stays on this phone. The app has no internet permission, so nothing can be sent anywhere.</string>
     <string name="permission_button">Open accessibility settings</string>
     <string name="ready_body">Open a feed app and scroll as usual. Notifications arrive normally unless you turn on removing reel notifications.</string>
@@ -24,12 +24,24 @@
     <string name="permission_blocked_help">Can\'t turn it on? Go to Settings &gt; Apps &gt; Ouroboros &gt; ⋮ menu &gt; Allow restricted settings</string>
     <string name="overlay_description">Long scroll. Take a break? Tap to close.</string>
     <string name="overlay_line1">Long scroll!</string>
+    <string name="overlay_minutes">%1$d min non-stop</string>
+    <string name="overlay_startled">Still scrolling?!</string>
+    <string name="overlay_tired">Getting tired…</string>
+    <string name="overlay_dizzy">So dizzy</string>
+    <string name="overlay_exhausted">I give up…</string>
+    <string name="nudge_title">Just passing by</string>
+    <string name="nudge_peek">Peekaboo!</string>
+    <string name="nudge_hanging">Still scrolling?</string>
+    <string name="nudge_startled">Oh!</string>
+    <string name="nudge_almost">Almost at your limit</string>
+    <string name="nudge_half">Halfway to your limit</string>
     <string name="overlay_line2">Take a break?</string>
     <string name="overlay_close">Tap to close</string>
     <string name="game_title">Focus game</string>
     <string name="game_best">Today\'s best: %1$d</string>
     <string name="game_play">Play 30 seconds</string>
-    <string name="game_invite">Reset your focus with a quick game?</string>
+    <string name="invite_title">Want to play?</string>
+    <string name="invite_line">A 30-second focus game</string>
     <string name="game_later">Not now</string>
     <string name="game_instruction">Tap the yellow dot</string>
     <string name="game_status">%1$d s · score %2$d</string>

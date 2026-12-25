@@ -34,6 +34,9 @@ private val APP_NAMES = mapOf(
     "com.facebook.katana" to "Facebook",
     "com.twitter.android" to "X",
     "com.reddit.frontpage" to "Reddit",
+    // Two packages: worldwide, and parts of Asia.
+    "com.zhiliaoapp.musically" to "TikTok",
+    "com.ss.android.ugc.trill" to "TikTok",
 )
 
 /** Only what the user ticks leaves the app, and they read it first. [rows] cover the last 14 days. */

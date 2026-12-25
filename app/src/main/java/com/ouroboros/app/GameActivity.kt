@@ -107,6 +107,8 @@ private fun Game(onClose: () -> Unit) {
                     }
                 }
             }
+        } else {
+            SnakeLoop("heart", Modifier.fillMaxWidth().aspectRatio(1.3f))
         }
         Button(onClick = onClose) { Text(stringResource(R.string.game_close)) }
     }

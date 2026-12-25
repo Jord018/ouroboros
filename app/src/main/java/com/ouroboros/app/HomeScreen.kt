@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -19,7 +18,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -85,23 +83,18 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -109,15 +102,10 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.PI
 import kotlin.math.sin
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private val THRESHOLD_CHOICES = listOf(30, 60, 90, 120)
-private val SNAKES = listOf(
-    R.drawable.snake_0, R.drawable.snake_1, R.drawable.snake_2, R.drawable.snake_3, R.drawable.snake_4,
-)
 private val TABS = listOf(
     R.string.tab_home to R.drawable.ic_home,
     R.string.tab_focus to R.drawable.ic_focus,
@@ -127,7 +115,6 @@ private val TABS = listOf(
 @Composable
 fun HomeScreen() {
     val context = LocalContext.current
-    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var today by remember { mutableStateOf(LocalDate.now()) }
     LifecycleResumeEffect(Unit) {
@@ -156,17 +143,15 @@ fun HomeScreen() {
         scope.launch { pager.animateScrollToPage(tab) }
     }
     BackHandler(enabled = pager.targetPage != 0) { open(0) }
-    // Decoded off the main thread, all at once, so changing day never drops a frame.
-    val snakes by produceState(emptyList<ImageBitmap>()) {
-        value = withContext(Dispatchers.Default) { SNAKES.map { ImageBitmap.imageResource(resources, it) } }
-    }
     // Index into week; back to today (the last) when the day changes.
     var selected by rememberSaveable(today) { mutableIntStateOf(6) }
     val homeScroll = rememberScrollState()
     val focusScroll = rememberScrollState()
     val settingsScroll = rememberScrollState()
     // Nothing moves by itself while a finger does the moving, so scrolling gets the whole frame.
-    val clock = rememberClock { pager.currentPage == 0 && !pager.isScrollInProgress && !homeScroll.isScrollInProgress }
+    fun still(tab: Int) = pager.currentPage == tab && !pager.isScrollInProgress
+    val homeRuns = { still(0) && !homeScroll.isScrollInProgress }
+    val clock = rememberClock(homeRuns)
 
     Scaffold(
         bottomBar = {
@@ -262,7 +247,7 @@ fun HomeScreen() {
                                     textAlign = TextAlign.Center,
                                 )
                                 Spacer(Modifier.weight(1f))
-                                LivingSnake(snakes, dayLevel, clock, Modifier.fillMaxWidth().height(snakeHeight))
+                                LivingSnake(dayLevel, Modifier.fillMaxWidth().height(snakeHeight), homeRuns)
                                 Spacer(Modifier.weight(1f))
                                 BouncyButton(stringResource(R.string.take_break)) {
                                     context.startActivity(Intent(context, GameActivity::class.java))
@@ -333,7 +318,7 @@ fun HomeScreen() {
                 Modifier.fillMaxSize().padding(padding).verticalScroll(focusScroll).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                GameSection(today)
+                GameSection(today) { still(1) && !focusScroll.isScrollInProgress }
                 Section {
                     Text(stringResource(R.string.focus_week_title), style = MaterialTheme.typography.titleMedium)
                     if (scores.isNotEmpty()) WeekChart(scores, unit = 1, floor = 10)
@@ -374,7 +359,7 @@ fun HomeScreen() {
                 ExportButton(today)
                 DeleteDataButton()
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SnakePortrait(R.drawable.snake_head_0, LevelFill[0], 72.dp)
+                    SnakeLoop("lock", Modifier.size(112.dp, 72.dp)) { still(2) && !settingsScroll.isScrollInProgress }
                     Text(stringResource(R.string.permission_local), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 }
                 Text(
@@ -414,30 +399,19 @@ private fun RollingMinutes(minutes: Int) {
     Text("$shown", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, color = Ink)
 }
 
-/** Breathes, and springs up in its new pose when the level changes. */
+/** Springs up in its new pose when the level changes. */
 @Composable
-private fun LivingSnake(snakes: List<ImageBitmap>, level: Int, clock: State<Float>, modifier: Modifier) {
+private fun LivingSnake(level: Int, modifier: Modifier, running: () -> Boolean) {
     val ground = TransformOrigin(0.5f, 1f)
     AnimatedContent(
-        targetState = snakes.getOrNull(level) to level,
+        targetState = level,
         modifier = modifier,
         transitionSpec = {
             fadeIn(tween(200)) + scaleIn(spring(0.5f, Spring.StiffnessLow), 0.8f, ground) togetherWith fadeOut(tween(120))
         },
         label = "snake",
-    ) { (picture, pose) ->
-        if (picture != null) Image(
-            picture,
-            contentDescription = stringResource(R.string.snake_description, pose),
-            modifier = Modifier.fillMaxSize().graphicsLayer {
-                val breath = sin(clock.value * 2.4f) * 0.018f
-                transformOrigin = ground
-                scaleY = 1f + breath
-                scaleX = 1f - breath / 2
-            },
-            contentScale = ContentScale.Fit,
-            alignment = Alignment.BottomCenter,
-        )
+    ) { pose ->
+        SnakeLoop("$pose", Modifier.fillMaxSize(), stringResource(R.string.snake_description, pose), running)
     }
 }
 
@@ -455,18 +429,6 @@ fun BouncyButton(text: String, onClick: () -> Unit) {
         },
         interactionSource = touches,
     ) { Text(text) }
-}
-
-/** A snake's head in a round window, which hides where the picture stops at the neck. */
-@Composable
-fun SnakePortrait(@DrawableRes head: Int, background: Color, size: Dp) {
-    Image(
-        painterResource(head),
-        contentDescription = null,
-        modifier = Modifier.size(size).clip(CircleShape).background(background).padding(top = size * 0.08f),
-        contentScale = ContentScale.Crop,
-        alignment = Alignment.TopCenter,
-    )
 }
 
 @Composable

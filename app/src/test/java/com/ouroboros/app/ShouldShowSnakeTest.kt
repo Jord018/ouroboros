@@ -1,5 +1,6 @@
 package com.ouroboros.app
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,5 +24,20 @@ class ShouldShowSnakeTest {
     fun demoModeRestsOnlyOneMinute() {
         assertFalse(shouldShowSnake(2 * minute, DEMO_THRESHOLD_MINUTES, nowMs = minute - 1, lastShownMs = 0))
         assertTrue(shouldShowSnake(2 * minute, DEMO_THRESHOLD_MINUTES, nowMs = minute, lastShownMs = 0))
+    }
+
+    @Test
+    fun warningsGrowOnlyWithinOneScrollSession() {
+        assertEquals(0, nextWarning(3, 60 * minute, nowMs = 100 * minute, lastShownMs = null))
+        assertEquals(1, nextWarning(0, 65 * minute, nowMs = 100 * minute, lastShownMs = 95 * minute))
+        assertEquals(0, nextWarning(1, 60 * minute, nowMs = 200 * minute, lastShownMs = 100 * minute))
+    }
+
+    @Test
+    fun visitsHalfwayAndNearTheLimitButNotAfterIt() {
+        assertEquals(0, nudgesDue(30 * minute - 1, 60))
+        assertEquals(1, nudgesDue(30 * minute, 60))
+        assertEquals(2, nudgesDue(59 * minute, 60))
+        assertEquals(0, nudgesDue(60 * minute, 60))
     }
 }

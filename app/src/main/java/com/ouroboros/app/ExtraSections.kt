@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -35,12 +36,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun GameSection(today: LocalDate) {
+fun GameSection(today: LocalDate, running: () -> Boolean) {
     val context = LocalContext.current
     val best by remember(today) { bestScore(context, today.toString()) }.collectAsStateWithLifecycle(0)
     Section(color = LevelBackground[1]) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SnakePortrait(R.drawable.snake_head_1, LevelFill[1], 112.dp)
+            SnakeLoop("ball", Modifier.size(140.dp, 113.dp), running = running)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.game_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.game_best, best))

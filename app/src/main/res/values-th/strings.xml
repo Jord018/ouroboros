@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_description">ดูว่ากำลังไถฟีดใน Instagram, Facebook, X หรือ Reddit อยู่หรือไม่ ข้อมูลเก็บในเครื่องนี้เท่านั้น</string>
+    <string name="service_description">ดูว่ากำลังไถฟีดใน Instagram, Facebook, TikTok, X หรือ Reddit อยู่หรือไม่ ข้อมูลเก็บในเครื่องนี้เท่านั้น</string>
     <string name="permission_title">ให้งูช่วยดูเวลาไถฟีด</string>
-    <string name="permission_reads">แอปดูแค่ว่าคุณเปิด Instagram, Facebook, X หรือ Reddit และเลื่อนหน้าจออยู่หรือไม่ ไม่เก็บข้อความหรือรูปของคุณ</string>
+    <string name="permission_reads">แอปดูแค่ว่าคุณเปิด Instagram, Facebook, TikTok, X หรือ Reddit และเลื่อนหน้าจออยู่หรือไม่ ไม่เก็บข้อความหรือรูปของคุณ</string>
     <string name="permission_local">ข้อมูลทั้งหมดอยู่ในเครื่องนี้ แอปไม่มีสิทธิ์ใช้อินเทอร์เน็ต จึงส่งออกไปไหนไม่ได้</string>
     <string name="permission_button">เปิดการตั้งค่าการเข้าถึง</string>
     <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนเข้าตามปกติ เว้นแต่คุณเปิดลบแจ้งเตือน reel</string>
@@ -23,12 +23,24 @@
     <string name="permission_blocked_help">ถ้าเปิดไม่ได้: ไปที่ ตั้งค่า &gt; แอป &gt; Ouroboros &gt; เมนู ⋮ &gt; อนุญาตการตั้งค่าที่ถูกจำกัด</string>
     <string name="overlay_description">ไถมานานแล้ว พักหน่อยไหม แตะเพื่อปิด</string>
     <string name="overlay_line1">ไถมานานแล้ว</string>
+    <string name="overlay_minutes">ไถมา %1$d นาทีแล้ว</string>
+    <string name="overlay_startled">ยังไถอยู่เหรอ!</string>
+    <string name="overlay_tired">เริ่มล้าแล้วนะ</string>
+    <string name="overlay_dizzy">มึนไปหมดแล้ว</string>
+    <string name="overlay_exhausted">ไม่ไหวแล้ว…</string>
+    <string name="nudge_title">ขอเดินผ่านหน่อยนะ</string>
+    <string name="nudge_peek">จ๊ะเอ๋!</string>
+    <string name="nudge_hanging">ว่าไง ยังไถอยู่เหรอ</string>
+    <string name="nudge_startled">เอ๊ะ!</string>
+    <string name="nudge_almost">ใกล้ครบเวลาแล้วนะ</string>
+    <string name="nudge_half">ไถมาครึ่งทางแล้ว</string>
     <string name="overlay_line2">พักหน่อยไหม</string>
     <string name="overlay_close">แตะเพื่อปิด</string>
     <string name="game_title">เกมโฟกัส</string>
     <string name="game_best">คะแนนสูงสุดวันนี้: %1$d</string>
     <string name="game_play">เล่น 30 วินาที</string>
-    <string name="game_invite">พักด้วยเกมโฟกัสสั้นๆ ไหม</string>
+    <string name="invite_title">มาเล่นกันไหม</string>
+    <string name="invite_line">เกมโฟกัสแค่ 30 วินาที</string>
     <string name="game_later">ไว้ก่อน</string>
     <string name="game_instruction">แตะจุดสีเหลือง</string>
     <string name="game_status">%1$d วินาที · คะแนน %2$d</string>
