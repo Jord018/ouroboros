@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ouroboros</string>
+    <string name="service_description">ดูว่ากำลังไถฟีดใน Instagram, Facebook, X หรือ Reddit อยู่หรือไม่ ข้อมูลเก็บในเครื่องนี้เท่านั้น</string>
+    <string name="permission_title">ให้งูช่วยดูเวลาไถฟีด</string>
+    <string name="permission_reads">แอปดูแค่ว่าคุณเปิด Instagram, Facebook, X หรือ Reddit และเลื่อนหน้าจออยู่หรือไม่ ไม่เก็บข้อความหรือรูปของคุณ</string>
+    <string name="permission_local">ข้อมูลทั้งหมดอยู่ในเครื่องนี้ แอปไม่มีสิทธิ์ใช้อินเทอร์เน็ต จึงส่งออกไปไหนไม่ได้</string>
+    <string name="permission_button">เปิดการตั้งค่าการเข้าถึง</string>
+    <string name="ready_title">งูพร้อมแล้ว</string>
+    <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนยังเข้าตามปกติ</string>
+</resources>
