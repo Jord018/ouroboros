@@ -8,4 +8,5 @@
     <string name="permission_button">เปิดการตั้งค่าการเข้าถึง</string>
     <string name="ready_title">งูพร้อมแล้ว</string>
     <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนยังเข้าตามปกติ</string>
+    <string name="demo_mode">โหมดเดโม (งูออกหลังไถ 1 นาที)</string>
 </resources>

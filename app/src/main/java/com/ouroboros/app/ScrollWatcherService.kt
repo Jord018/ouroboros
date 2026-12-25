@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityManager
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
@@ -22,6 +23,17 @@ class ScrollWatcherService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val saveAfterPause = Runnable { save() }
+    private val snake by lazy { SnakeOverlay(this) }
+    private var lastShownMs: Long? = null
+    private var thresholdWatch: Job? = null
+
+    @Volatile
+    private var thresholdMinutes = DEFAULT_THRESHOLD_MINUTES
+
+    override fun onServiceConnected() {
+        thresholdWatch?.cancel()
+        thresholdWatch = io.launch { thresholdMinutes(this@ScrollWatcherService).collect { thresholdMinutes = it } }
+    }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         val app = event.packageName?.toString() ?: return
@@ -32,8 +44,13 @@ class ScrollWatcherService : AccessibilityService() {
         if (event.eventType != AccessibilityEvent.TYPE_VIEW_SCROLLED) return
 
         // elapsedRealtime keeps running while the phone sleeps, so a nap reads as a long pause.
-        val continuousMs = tracker.onScroll(app, SystemClock.elapsedRealtime(), isChatScreen(app, className, viewId))
+        val now = SystemClock.elapsedRealtime()
+        val continuousMs = tracker.onScroll(app, now, isChatScreen(app, className, viewId))
         Log.d(TAG, "continuous=${continuousMs / 1000}s")
+        if (shouldShowSnake(continuousMs, thresholdMinutes, now, lastShownMs)) {
+            lastShownMs = now
+            snake.show()
+        }
 
         handler.removeCallbacks(saveAfterPause)
         handler.postDelayed(saveAfterPause, SCROLL_GAP_MS)
@@ -44,6 +61,8 @@ class ScrollWatcherService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(saveAfterPause)
+        thresholdWatch?.cancel()
+        snake.hide()
         save()
         super.onDestroy()
     }

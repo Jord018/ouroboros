@@ -1,0 +1,134 @@
+package com.ouroboros.app
+
+import android.accessibilityservice.AccessibilityService
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.view.animation.LinearInterpolator
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+
+/** True when it is time for the snake: scrolled long enough, and it has rested since last time. */
+fun shouldShowSnake(continuousMs: Long, thresholdMinutes: Int, nowMs: Long, lastShownMs: Long?): Boolean {
+    val restMs = if (thresholdMinutes <= DEMO_THRESHOLD_MINUTES) 60_000L else 5 * 60_000L
+    return continuousMs >= thresholdMinutes * 60_000L && (lastShownMs == null || nowMs - lastShownMs >= restMs)
+}
+
+/** Shows the snake above the current app for about five seconds. Tapping it closes it. */
+class SnakeOverlay(private val service: AccessibilityService) {
+    private val windows = service.getSystemService(WindowManager::class.java)
+    private var view: View? = null
+
+    fun show() {
+        if (view != null) return
+        val snake = SnakeView(service, onDone = ::hide)
+        snake.setOnClickListener { hide() }
+        // Only as tall as the ring: touches above and below still reach the app underneath.
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            (service.resources.displayMetrics.widthPixels * 0.9f).toInt(),
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.CENTER }
+        windows.addView(snake, params)
+        view = snake
+    }
+
+    fun hide() {
+        view?.let { windows.removeView(it) }
+        view = null
+    }
+}
+
+/**
+ * Walks in from the left, curls into a ring, bites its tail, then fades.
+ * ponytail: placeholder art drawn from circles; swap onDraw for the mascot frames when they arrive.
+ */
+private class SnakeView(context: Context, private val onDone: () -> Unit) : View(context) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var progress = 0f
+    private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = 5_000
+        interpolator = LinearInterpolator()
+        addUpdateListener {
+            progress = it.animatedValue as Float
+            invalidate()
+        }
+        addListener(object : AnimatorListenerAdapter() {
+            private var cancelled = false
+            override fun onAnimationCancel(animation: Animator) { cancelled = true }
+            override fun onAnimationEnd(animation: Animator) { if (!cancelled) post(onDone) }
+        })
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        animator.start()
+    }
+
+    override fun onDetachedFromWindow() {
+        animator.cancel()
+        super.onDetachedFromWindow()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val cx = width / 2f
+        val cy = height / 2f
+        val ring = min(width, height) * 0.32f
+        val body = ring * 0.17f
+        val fade = ((progress - 0.85f) / 0.15f).coerceIn(0f, 1f)
+        canvas.scale(1f - 0.4f * fade, 1f - 0.4f * fade, cx, cy)
+        val alpha = (255 * (1f - fade)).toInt()
+
+        paint.textAlign = Paint.Align.CENTER
+        paint.color = Color.argb(alpha * 3 / 4, 0, 0, 0)
+        canvas.drawCircle(cx, cy, ring + body * 2.2f, paint)
+
+        // The head travels a straight line to the bottom of the ring, then once around it.
+        val line = cx
+        val around = (2 * PI).toFloat() * ring
+        val head = (progress / 0.7f).coerceAtMost(1f) * (line + around)
+        val spin = ((progress - 0.7f) / 0.3f).coerceAtLeast(0f) * around * 0.25f
+        for (i in SEGMENTS downTo 0) {
+            val at = head + spin - i * around * 0.99f / SEGMENTS
+            val x: Float
+            val y: Float
+            if (at < line) {
+                x = cx - (line - at)
+                y = cy + ring + sin(at / body) * body * 0.4f
+            } else {
+                val angle = PI.toFloat() / 2 - (at - line) / ring
+                x = cx + ring * cos(angle)
+                y = cy + ring * sin(angle)
+            }
+            val radius = if (i == 0) body * 1.3f else body * (1f - 0.6f * i / SEGMENTS)
+            paint.color = if (i % 2 == 0) Color.rgb(76, 175, 80) else Color.rgb(139, 195, 74)
+            paint.alpha = alpha
+            canvas.drawCircle(x, y, radius, paint)
+            if (i == 0) {
+                paint.color = Color.argb(alpha, 20, 20, 20)
+                canvas.drawCircle(x, y - body * 0.4f, body * 0.3f, paint)
+            }
+        }
+
+        paint.color = Color.argb(alpha, 255, 255, 255)
+        paint.textSize = ring * 0.22f
+        canvas.drawText("ไถมานานแล้ว", cx, cy - ring * 0.05f, paint)
+        canvas.drawText("พักหน่อยไหม", cx, cy + ring * 0.25f, paint)
+    }
+
+    private companion object {
+        const val SEGMENTS = 40
+    }
+}
