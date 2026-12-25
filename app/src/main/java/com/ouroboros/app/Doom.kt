@@ -8,6 +8,16 @@ fun doomLevel(todaySeconds: Int, thresholdMinutes: Int): Int {
     return listOf(25, 50, 100, 150).count { percent >= it }
 }
 
+/**
+ * How the last seven days compare with the seven before, in percent. Null without an earlier week.
+ * ponytail: a partly recorded earlier week reads as less scrolling; needs an install date to fix.
+ */
+fun weekChange(rows: List<ScrollMinute>, today: LocalDate): Int? {
+    val now = lastSevenDays(rows, today).sumOf { it.second }
+    val before = lastSevenDays(rows, today.minusDays(7)).sumOf { it.second }
+    return if (before == 0) null else ((now - before) * 100L / before).toInt()
+}
+
 /** Total seconds for each of the seven days ending [today], oldest first. */
 fun lastSevenDays(rows: List<ScrollMinute>, today: LocalDate): List<Pair<LocalDate, Int>> =
     (6L downTo 0L).map { ago ->

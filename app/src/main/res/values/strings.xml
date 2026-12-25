@@ -46,4 +46,25 @@
     <string name="shortcut_hint">Tip: set this up once to turn the snake on or off without menus. Settings &gt; Accessibility &gt; Ouroboros &gt; Shortcut &gt; hold both volume keys.</string>
     <string name="hide_reels">Remove reel notifications from friends</string>
     <string name="hide_reels_note">Removed notifications do not come back; the reel is still in your chat. It may ring once first, and older messages grouped in the same notification go with it.</string>
+    <string name="focus_week_title">Focus score, last 7 days</string>
+    <string name="share_title">Share, your way</string>
+    <string name="share_change">Change from last week</string>
+    <string name="share_minutes">Minutes scrolled</string>
+    <string name="share_apps">App names</string>
+    <string name="share_focus">Best focus score</string>
+    <string name="share_no_change">Needs an earlier week of data to compare.</string>
+    <string name="share_down">My scrolling is down %1$d%% this week.</string>
+    <string name="share_up">My scrolling is up %1$d%% this week.</string>
+    <string name="share_same">My scrolling is unchanged this week.</string>
+    <string name="share_minutes_line">I scrolled %1$d min in the last 7 days.</string>
+    <string name="share_apps_line">Apps: %1$s</string>
+    <string name="share_focus_line">Best focus score in the last 7 days: %1$d</string>
+    <string name="share_nothing">Nothing is shared until you tick it.</string>
+    <string name="share_button">Share</string>
+    <string name="delete_data">Delete my data</string>
+    <string name="delete_title">Delete your data?</string>
+    <string name="delete_body">Scroll history, focus scores and notification counts are erased for good. Settings stay, and files you already exported or shared are not affected.</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="delete_cancel">Cancel</string>
+    <string name="delete_done">Data deleted</string>
 </resources>

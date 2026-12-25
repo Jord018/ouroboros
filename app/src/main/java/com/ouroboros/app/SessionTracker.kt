@@ -25,6 +25,12 @@ class SessionTracker {
         return nowMs - sessionStart
     }
 
+    /** Drops time not yet saved and starts over. */
+    fun forget() {
+        pendingMs.clear()
+        lastScroll = null
+    }
+
     fun pendingTotalMs(): Long = pendingMs.values.sum()
 
     /** Whole seconds not yet saved, per app. The sub-second rest stays for next time. */

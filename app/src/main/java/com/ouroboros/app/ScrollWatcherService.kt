@@ -89,6 +89,11 @@ class ScrollWatcherService : AccessibilityService() {
             running?.disableSelf()
         }
 
+        /** So that deleted history does not come back with the next save. */
+        fun forgetUnsaved() {
+            running?.tracker?.forget()
+        }
+
         private const val TAG = "ScrollWatcher"
         private const val SAVE_EVERY_MS = 60_000L
     }

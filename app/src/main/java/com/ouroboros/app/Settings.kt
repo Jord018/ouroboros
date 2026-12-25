@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -28,6 +29,19 @@ private fun scoreKey(date: String) = intPreferencesKey("score_$date")
 
 fun bestScore(context: Context, date: String): Flow<Int> =
     context.settings.data.map { it[scoreKey(date)] ?: 0 }
+
+/** Best score of each of [days], 0 where the game was not played. */
+fun bestScores(context: Context, days: List<LocalDate>): Flow<List<Pair<LocalDate, Int>>> =
+    context.settings.data.map { saved -> days.map { it to (saved[scoreKey(it.toString())] ?: 0) } }
+
+/** Removes scores and notification counts. The user's choices stay. */
+suspend fun clearHistory(context: Context) {
+    context.settings.edit { saved ->
+        saved.asMap().keys
+            .filter { it.name.startsWith("score_") || it.name.startsWith("notif_") }
+            .forEach { saved.remove(it) }
+    }
+}
 
 suspend fun saveScore(context: Context, date: String, score: Int) {
     context.settings.edit { it[scoreKey(date)] = maxOf(score, it[scoreKey(date)] ?: 0) }

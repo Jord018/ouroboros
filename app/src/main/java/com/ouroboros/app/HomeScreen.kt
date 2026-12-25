@@ -62,13 +62,16 @@ fun HomeScreen() {
         today = LocalDate.now()
         onPauseOrDispose {}
     }
-    val rows by remember(today) { ScrollDatabase.get(context).dao().since(today.minusDays(6).toString()) }
+    val rows by remember(today) { ScrollDatabase.get(context).dao().since(today.minusDays(13).toString()) }
         .collectAsStateWithLifecycle(emptyList())
     val threshold by remember { thresholdMinutes(context) }
         .collectAsStateWithLifecycle(DEFAULT_THRESHOLD_MINUTES)
     fun save(minutes: Int) {
         scope.launch { setThresholdMinutes(context, minutes) }
     }
+
+    val scores by remember(today) { bestScores(context, lastSevenDays(emptyList(), today).map { it.first }) }
+        .collectAsStateWithLifecycle(emptyList())
 
     val week = lastSevenDays(rows, today)
     val todaySeconds = week.last().second
@@ -95,7 +98,9 @@ fun HomeScreen() {
         }
         Section {
             Text(stringResource(R.string.week_title), style = MaterialTheme.typography.titleMedium)
-            WeekChart(week)
+            WeekChart(week, unit = 60, floor = 60)
+            Text(stringResource(R.string.focus_week_title), style = MaterialTheme.typography.titleMedium)
+            if (scores.isNotEmpty()) WeekChart(scores, unit = 1, floor = 10)
         }
         Section {
             Text(stringResource(R.string.threshold_title), style = MaterialTheme.typography.titleMedium)
@@ -124,6 +129,8 @@ fun HomeScreen() {
             }
         }
         ExtraSections(today)
+        ShareSection(rows, scores, today)
+        DeleteDataButton()
         OutlinedButton(
             onClick = {
                 ScrollWatcherService.pause()
@@ -187,20 +194,20 @@ fun Snake(level: Int) {
 }
 
 @Composable
-private fun WeekChart(week: List<Pair<LocalDate, Int>>) {
+private fun WeekChart(week: List<Pair<LocalDate, Int>>, unit: Int, floor: Int) {
     val todayBar = MaterialTheme.colorScheme.primary
     val otherBar = todayBar.copy(alpha = 0.4f)
     val todayLabel = stringResource(R.string.today)
     val locale = LocalConfiguration.current.locales[0]
     val dayName = remember(locale) { DateTimeFormatter.ofPattern("EE", locale) }
-    val most = maxOf(week.maxOf { it.second }, 60)
+    val most = maxOf(week.maxOf { it.second }, floor)
     Row(Modifier.fillMaxWidth()) {
-        week.forEachIndexed { index, (day, seconds) ->
+        week.forEachIndexed { index, (day, value) ->
             val isToday = index == week.lastIndex
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("${seconds / 60}", style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                Text("${value / unit}", style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 Canvas(Modifier.fillMaxWidth().height(96.dp).padding(horizontal = 6.dp, vertical = 4.dp)) {
-                    val tall = (size.height * seconds / most).coerceAtLeast(2.dp.toPx())
+                    val tall = (size.height * value / most).coerceAtLeast(2.dp.toPx())
                     drawRoundRect(if (isToday) todayBar else otherBar, Offset(0f, size.height - tall), Size(size.width, tall), CornerRadius(4.dp.toPx()))
                 }
                 Text(if (isToday) todayLabel else dayName.format(day), style = MaterialTheme.typography.labelSmall)

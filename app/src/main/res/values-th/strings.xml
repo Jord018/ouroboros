@@ -45,4 +45,25 @@
     <string name="shortcut_hint">เคล็ดลับ: ตั้งครั้งเดียวแล้วเปิดปิดงูได้โดยไม่ต้องเข้าเมนู ไปที่ ตั้งค่า &gt; การเข้าถึง &gt; Ouroboros &gt; ทางลัด &gt; กดปุ่มเสียงสองปุ่มค้าง</string>
     <string name="hide_reels">ลบแจ้งเตือน reel จากเพื่อน</string>
     <string name="hide_reels_note">แจ้งเตือนที่ลบแล้วจะไม่กลับมา แต่ reel ยังอยู่ในแชต อาจดังหนึ่งครั้งก่อนถูกลบ และข้อความเก่าที่รวมอยู่ในแจ้งเตือนเดียวกันจะหายไปด้วย</string>
+    <string name="focus_week_title">คะแนนโฟกัส 7 วันล่าสุด</string>
+    <string name="share_title">แชร์เท่าที่อยากบอก</string>
+    <string name="share_change">เทียบกับสัปดาห์ก่อน</string>
+    <string name="share_minutes">จำนวนนาทีที่ไถ</string>
+    <string name="share_apps">ชื่อแอป</string>
+    <string name="share_focus">คะแนนโฟกัสสูงสุด</string>
+    <string name="share_no_change">ต้องมีข้อมูลสัปดาห์ก่อนหน้าถึงจะเทียบได้</string>
+    <string name="share_down">สัปดาห์นี้ฉันไถฟีดลดลง %1$d%%</string>
+    <string name="share_up">สัปดาห์นี้ฉันไถฟีดเพิ่มขึ้น %1$d%%</string>
+    <string name="share_same">สัปดาห์นี้ฉันไถฟีดเท่าเดิม</string>
+    <string name="share_minutes_line">7 วันล่าสุดฉันไถฟีด %1$d นาที</string>
+    <string name="share_apps_line">แอป: %1$s</string>
+    <string name="share_focus_line">คะแนนโฟกัสสูงสุดใน 7 วัน: %1$d</string>
+    <string name="share_nothing">ยังไม่มีอะไรถูกแชร์จนกว่าคุณจะติ๊ก</string>
+    <string name="share_button">แชร์</string>
+    <string name="delete_data">ลบข้อมูลของฉัน</string>
+    <string name="delete_title">ลบข้อมูลของคุณ?</string>
+    <string name="delete_body">ประวัติการไถ คะแนนโฟกัส และจำนวนแจ้งเตือนจะถูกลบถาวร การตั้งค่ายังอยู่ ไฟล์ที่ส่งออกหรือข้อความที่แชร์ไปแล้วไม่ถูกลบ</string>
+    <string name="delete_confirm">ลบ</string>
+    <string name="delete_cancel">ยกเลิก</string>
+    <string name="delete_done">ลบข้อมูลแล้ว</string>
 </resources>
