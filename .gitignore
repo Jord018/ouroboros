@@ -13,3 +13,4 @@ captures/
 
 # The project plan stays on this machine only.
 *.pdf
+.claude/
