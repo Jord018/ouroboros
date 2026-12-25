@@ -31,6 +31,7 @@ class ScrollWatcherService : AccessibilityService() {
     private var thresholdMinutes = DEFAULT_THRESHOLD_MINUTES
 
     override fun onServiceConnected() {
+        running = this
         thresholdWatch?.cancel()
         thresholdWatch = io.launch { thresholdMinutes(this@ScrollWatcherService).collect { thresholdMinutes = it } }
     }
@@ -60,6 +61,7 @@ class ScrollWatcherService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
+        running = null
         handler.removeCallbacks(saveAfterPause)
         thresholdWatch?.cancel()
         snake.hide()
@@ -76,9 +78,19 @@ class ScrollWatcherService : AccessibilityService() {
         io.launch { seconds.forEach { (app, s) -> dao.add(date, app, s) } }
     }
 
-    private companion object {
-        const val TAG = "ScrollWatcher"
-        const val SAVE_EVERY_MS = 60_000L
+    companion object {
+        private var running: ScrollWatcherService? = null
+
+        /**
+         * Turns our own accessibility service off, because banking apps refuse to open while it is on.
+         * Only the user can turn it back on, in system Settings.
+         */
+        fun pause() {
+            running?.disableSelf()
+        }
+
+        private const val TAG = "ScrollWatcher"
+        private const val SAVE_EVERY_MS = 60_000L
     }
 }
 

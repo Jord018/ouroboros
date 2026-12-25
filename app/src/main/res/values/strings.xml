@@ -42,4 +42,6 @@
     <string name="notif_explain">Optional. Counts work and other notifications. Titles and text are checked on this phone and never saved. Notifications are not blocked or changed.</string>
     <string name="notif_allow">Allow notification access</string>
     <string name="export_csv">Export data as CSV</string>
+    <string name="pause_banking">Pause to use a banking app</string>
+    <string name="paused_toast">Paused. Open Ouroboros to turn the snake back on.</string>
 </resources>

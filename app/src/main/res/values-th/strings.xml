@@ -41,4 +41,6 @@
     <string name="notif_explain">ไม่บังคับ นับแจ้งเตือนงานและอื่นๆ หัวเรื่องและข้อความตรวจในเครื่องนี้และไม่ถูกเก็บ ไม่บล็อกหรือแก้แจ้งเตือน</string>
     <string name="notif_allow">อนุญาตให้ดูแจ้งเตือน</string>
     <string name="export_csv">ส่งออกข้อมูลเป็น CSV</string>
+    <string name="pause_banking">หยุดพักเพื่อใช้แอปธนาคาร</string>
+    <string name="paused_toast">หยุดพักแล้ว เปิด Ouroboros เพื่อเปิดงูอีกครั้ง</string>
 </resources>

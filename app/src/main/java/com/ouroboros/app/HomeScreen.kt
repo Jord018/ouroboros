@@ -1,5 +1,7 @@
 package com.ouroboros.app
 
+import android.app.Activity
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -121,6 +124,15 @@ fun HomeScreen() {
             }
         }
         ExtraSections(today)
+        OutlinedButton(
+            onClick = {
+                ScrollWatcherService.pause()
+                Toast.makeText(context, R.string.paused_toast, Toast.LENGTH_LONG).show()
+                // Leaving also means the next launch re-checks and shows how to turn it back on.
+                (context as? Activity)?.finishAndRemoveTask()
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.pause_banking)) }
         Text(
             stringResource(R.string.ready_body),
             style = MaterialTheme.typography.bodySmall,
