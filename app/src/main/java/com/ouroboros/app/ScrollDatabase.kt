@@ -10,6 +10,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
 
 /** Scrolled seconds per day ("2026-12-25") and app package. Nothing from the screen is stored. */
 @Entity(tableName = "scroll_minute", primaryKeys = ["date", "app"])
@@ -31,7 +32,7 @@ interface ScrollDao {
     }
 
     @Query("SELECT * FROM scroll_minute WHERE date >= :date ORDER BY date, app")
-    suspend fun since(date: String): List<ScrollMinute>
+    fun since(date: String): Flow<List<ScrollMinute>>
 }
 
 @Database(entities = [ScrollMinute::class], version = 1, exportSchema = false)

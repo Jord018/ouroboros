@@ -6,7 +6,19 @@
     <string name="permission_reads">แอปดูแค่ว่าคุณเปิด Instagram, Facebook, X หรือ Reddit และเลื่อนหน้าจออยู่หรือไม่ ไม่เก็บข้อความหรือรูปของคุณ</string>
     <string name="permission_local">ข้อมูลทั้งหมดอยู่ในเครื่องนี้ แอปไม่มีสิทธิ์ใช้อินเทอร์เน็ต จึงส่งออกไปไหนไม่ได้</string>
     <string name="permission_button">เปิดการตั้งค่าการเข้าถึง</string>
-    <string name="ready_title">งูพร้อมแล้ว</string>
     <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนยังเข้าตามปกติ</string>
     <string name="demo_mode">โหมดเดโม (งูออกหลังไถ 1 นาที)</string>
+    <string name="doom_level">Doom Level %1$d</string>
+    <string-array name="doom_moods">
+        <item>งูตัวยาว สดชื่นดี</item>
+        <item>งูยังสบายดี</item>
+        <item>งูเริ่มล้า</item>
+        <item>งูเหนื่อยแล้ว พักสายตาหน่อยไหม</item>
+        <item>งูหมดแรง วันนี้ไถมาเยอะแล้ว</item>
+    </string-array>
+    <string name="snake_description">รูปงูที่ระดับ %1$d จาก 4</string>
+    <string name="today_minutes">ไถวันนี้ %1$d นาที</string>
+    <string name="week_title">7 วันล่าสุด (นาที)</string>
+    <string name="threshold_title">ให้งูออกมาเมื่อไถต่อเนื่อง</string>
+    <string name="minutes_short">%1$d น.</string>
 </resources>

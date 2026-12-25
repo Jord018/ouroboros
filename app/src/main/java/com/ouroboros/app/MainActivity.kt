@@ -9,7 +9,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -27,17 +25,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,7 +47,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
                 Surface(Modifier.fillMaxSize()) {
                     if (watcherEnabled) {
-                        ReadyScreen()
+                        HomeScreen()
                     } else {
                         PermissionScreen(onOpenSettings = {
                             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -73,29 +67,6 @@ private fun PermissionScreen(onOpenSettings: () -> Unit) = MessageScreen(
 ) {
     Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.permission_button))
-    }
-}
-
-@Composable
-private fun ReadyScreen() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val threshold by remember { thresholdMinutes(context) }
-        .collectAsStateWithLifecycle(DEFAULT_THRESHOLD_MINUTES)
-    MessageScreen(
-        title = stringResource(R.string.ready_title),
-        stringResource(R.string.ready_body),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.demo_mode), Modifier.weight(1f))
-            Switch(
-                checked = threshold == DEMO_THRESHOLD_MINUTES,
-                onCheckedChange = { demo ->
-                    val minutes = if (demo) DEMO_THRESHOLD_MINUTES else DEFAULT_THRESHOLD_MINUTES
-                    scope.launch { setThresholdMinutes(context, minutes) }
-                },
-            )
-        }
     }
 }
 

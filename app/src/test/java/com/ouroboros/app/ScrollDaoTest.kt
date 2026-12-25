@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -26,7 +27,7 @@ class ScrollDaoTest {
         db.dao().add("2026-12-26", "ig", 5)
         assertEquals(
             listOf(ScrollMinute("2026-12-25", "ig", 90), ScrollMinute("2026-12-26", "ig", 5)),
-            db.dao().since("2026-12-25"),
+            db.dao().since("2026-12-25").first(),
         )
     }
 }
