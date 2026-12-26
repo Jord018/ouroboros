@@ -248,22 +248,29 @@ private abstract class SnakeView(
 
     protected val heavy: Typeface = resources.getFont(R.font.mitr_semibold)
     protected val medium: Typeface = resources.getFont(R.font.mitr_medium)
-    private val scallops = Path()
-    private var scallopsRadius = 0f
+    private var disc: Bitmap? = null
 
-    /** Built at its final size: before Android 9 a path drawn on a scaled canvas comes out blurred. */
-    private fun scallops(radius: Float): Path {
-        if (radius != scallopsRadius) {
-            scallopsRadius = radius
-            scallops.rewind()
-            for (step in 0..360) {
-                val angle = step * PI.toFloat() / 180
-                val out = radius * (0.965f + 0.035f * cos(20 * angle))
-                if (step == 0) scallops.moveTo(out, 0f) else scallops.lineTo(out * cos(angle), out * sin(angle))
-            }
-            scallops.close()
+    /**
+     * What is behind the snake never changes, so [draw] runs once, at full size with the middle at 0,0, and the
+     * picture is used again for every frame: the wavy rim and the 64 petals are slow to draw. [shown] scales it.
+     */
+    protected fun drawDisc(canvas: Canvas, cx: Float, cy: Float, radius: Float, shown: Float, alpha: Int, draw: (Canvas) -> Unit) {
+        val picture = disc ?: Bitmap.createBitmap((2 * radius).toInt() + 2, (2 * radius).toInt() + 2, Bitmap.Config.ARGB_8888).also {
+            draw(Canvas(it).apply { translate(it.width / 2f, it.height / 2f) })
+            disc = it
         }
-        return scallops
+        val half = picture.width / 2f * shown
+        paint.alpha = alpha
+        canvas.drawBitmap(picture, null, RectF(cx - half, cy - half, cx + half, cy + half), paint)
+    }
+
+    private fun scallops(radius: Float) = Path().apply {
+        for (step in 0..360) {
+            val angle = step * PI.toFloat() / 180
+            val out = radius * (0.965f + 0.035f * cos(20 * angle))
+            if (step == 0) moveTo(out, 0f) else lineTo(out * cos(angle), out * sin(angle))
+        }
+        close()
     }
 
     /** Sets [paint] up for [text] at [sp], smaller if it would be wider than [maxWidth]. Returns the size in pixels. */
@@ -297,20 +304,18 @@ private abstract class SnakeView(
     }
 
     /** The disc with a wavy rim behind a snake: the colours of its skin, or [grey] once it has given up. */
-    protected fun drawBadge(canvas: Canvas, cx: Float, cy: Float, radius: Float, grey: Boolean, alpha: Int) {
-        canvas.save()
-        canvas.translate(cx, cy)
-        paint.color = Color.BLACK.withAlpha(alpha)
-        val corner = 0.7f * radius
-        paint.shader = LinearGradient(-corner, -corner, corner, corner, if (grey) ASHES else RAINBOW, null, Shader.TileMode.CLAMP)
-        canvas.drawPath(scallops(radius), paint)
-        paint.shader = null
-        canvas.scale(radius, radius)
-        paint.color = (if (grey) Color.rgb(233, 227, 250) else CREAM).withAlpha(alpha)
-        canvas.drawCircle(0f, 0f, 0.86f, paint)
-        drawFlowers(canvas, (if (grey) Color.rgb(212, 202, 242) else Color.rgb(255, 225, 177)).withAlpha(alpha), 0.68f)
-        canvas.restore()
-    }
+    protected fun drawBadge(canvas: Canvas, cx: Float, cy: Float, radius: Float, grey: Boolean, shown: Float = 1f, alpha: Int = 255) =
+        drawDisc(canvas, cx, cy, radius, shown, alpha) { disc ->
+            val corner = 0.7f * radius
+            paint.color = Color.BLACK
+            paint.shader = LinearGradient(-corner, -corner, corner, corner, if (grey) ASHES else RAINBOW, null, Shader.TileMode.CLAMP)
+            disc.drawPath(scallops(radius), paint)
+            paint.shader = null
+            disc.scale(radius, radius)
+            paint.color = if (grey) Color.rgb(233, 227, 250) else CREAM
+            disc.drawCircle(0f, 0f, 0.86f, paint)
+            drawFlowers(disc, if (grey) Color.rgb(212, 202, 242) else Color.rgb(255, 225, 177), 0.68f)
+        }
 
     /** Speech bubble with a rim in the colours of the snake and its lowest point at [bottom], above the head at [tailX]. */
     protected fun drawBubble(canvas: Canvas, cx: Float, bottom: Float, maxWidth: Float, title: String, line2: String, tailX: Float) {
@@ -407,18 +412,18 @@ private class InviteView(context: Context, private val pose: String?, private va
     SnakeView(context, pose ?: "ball", 1f, 15_000f, onDone) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val picture = frame ?: return
         val cx = width / 2f
         val radius = width * 0.37f
         val cy = radius + width * 0.01f
-        drawBadge(canvas, cx, cy, radius, grey = pose == "4", alpha = 255)
+        drawBadge(canvas, cx, cy, radius, grey = pose == "4")
+        drawWords(canvas, context.getString(R.string.invite_title), cx, width * 0.85f, 24f, heavy, CREAM, width * 0.86f)
+        drawWords(canvas, line2, cx, width * 0.92f, 16f, Typeface.DEFAULT, CREAM, width * 0.86f)
+        val picture = frame ?: return
         val scale = min(width * 0.76f / picture.width, width * 0.56f / picture.height)
         val wide = picture.width * scale
         val ground = cy + radius * 0.72f
         paint.alpha = 255
         canvas.drawBitmap(picture, null, RectF(cx - wide / 2, ground - picture.height * scale, cx + wide / 2, ground), paint)
-        drawWords(canvas, context.getString(R.string.invite_title), cx, width * 0.85f, 24f, heavy, CREAM, width * 0.86f)
-        drawWords(canvas, line2, cx, width * 0.92f, 16f, Typeface.DEFAULT, CREAM, width * 0.86f)
     }
 }
 
@@ -461,13 +466,12 @@ private class WarningView(
         val hint = context.getString(R.string.overlay_close)
         if (pose == null) {
             val ring = width * 0.38f
-            canvas.save()
-            canvas.translate(cx, cy)
-            canvas.scale(ring, ring)
-            paint.color = CREAM.withAlpha(alpha)
-            canvas.drawCircle(0f, 0f, 0.98f, paint)
-            drawFlowers(canvas, Color.rgb(255, 225, 177).withAlpha(alpha), 0.7f)
-            canvas.restore()
+            drawDisc(canvas, cx, cy, ring, 1f, alpha) {
+                it.scale(ring, ring)
+                paint.color = CREAM
+                it.drawCircle(0f, 0f, 0.98f, paint)
+                drawFlowers(it, Color.rgb(255, 225, 177), 0.7f)
+            }
             drawRing(canvas, cx, cy, ring, progress, alpha)
             drawWords(canvas, title, cx, cy - ring * 0.08f, 24f, heavy, PLUM.withAlpha(alpha), ring * 1.2f)
             drawWords(canvas, line2, cx, cy + ring * 0.16f, 17f, medium, PINK.withAlpha(alpha), ring * 1.2f)
@@ -476,7 +480,7 @@ private class WarningView(
         }
         val radius = width * 0.42f
         val rise = pop(0f, 450f)
-        drawBadge(canvas, cx, cy, radius * rise, grey = pose == "4", alpha = alpha)
+        drawBadge(canvas, cx, cy, radius, grey = pose == "4", shown = rise, alpha = alpha)
         drawWords(canvas, title, cx, cy - radius - width * 0.14f, 28f, heavy, CREAM.withAlpha(alpha), width * 0.9f)
         drawWords(canvas, line2, cx, cy - radius - width * 0.06f, 17f, Typeface.DEFAULT, CREAM.withAlpha(alpha), width * 0.9f)
         frame?.let { picture ->

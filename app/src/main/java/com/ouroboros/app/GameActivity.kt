@@ -179,7 +179,8 @@ private val TimeLeft = Brush.horizontalGradient(listOf(Color(0xFF5049DE), Color(
 
 @Composable
 private fun Result(score: Int, best: Int, onClose: () -> Unit, onAgain: () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize().background(Sheet)) {
-    val sky = (maxHeight * 0.49f).coerceIn(240.dp, 460.dp)
+    // The sheet needs about 390 dp, or a short screen cuts off its last button.
+    val sky = minOf(maxHeight * 0.49f, maxHeight - 390.dp).coerceIn(240.dp, 460.dp)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().height(sky), contentAlignment = Alignment.BottomCenter) {
             Scene(0, Modifier.matchParentSize(), sun = sky * 0.68f, sunY = 0.5f)
