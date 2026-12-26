@@ -46,6 +46,8 @@
     <string name="nudge_no">Not another one!</string>
     <string name="nudge_yawn">So sleepy…</string>
     <string name="nudge_mole">Here I am!</string>
+    <string name="nudge_dance">Dance break!</string>
+    <string name="nudge_nod">I was not asleep!</string>
     <string name="nudge_almost">Almost at your limit</string>
     <string name="nudge_half">Halfway to your limit</string>
     <string name="overlay_line2">Take a break?</string>
@@ -64,7 +66,7 @@
     <string name="game_over">Time is up</string>
     <string name="game_again">Play again</string>
     <string name="game_close">Close</string>
-    <string name="notif_title">Work notifications</string>
+    <string name="notif_title">Notifications</string>
     <string name="notif_work">Work</string>
     <string name="notif_play">Play</string>
     <string name="notif_unsure">Unsure</string>

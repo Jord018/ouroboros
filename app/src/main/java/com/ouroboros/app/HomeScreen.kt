@@ -346,6 +346,13 @@ fun HomeScreen() {
                                     }
                                 }
                                 DayCircles(week, selected, { doomLevel(week[it].second, limitForDay(threshold, week[it].first == today)) }, ::pick)
+                                if (demo) Text(
+                                    stringResource(R.string.sample_days),
+                                    Modifier.fillMaxWidth(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Muted,
+                                    textAlign = TextAlign.Center,
+                                )
                                 Spacer(Modifier.height(4.dp))
                                 Section {
                                     Text(stringResource(R.string.level_title), style = MaterialTheme.typography.titleMedium)
@@ -363,8 +370,7 @@ fun HomeScreen() {
                                         onPick = ::pick,
                                     )
                                     Text(
-                                        stringResource(R.string.week_summary, dailyAverage(week) / 60, limit) +
-                                            if (demo) "\n" + stringResource(R.string.sample_days) else "",
+                                        stringResource(R.string.week_summary, dailyAverage(week) / 60, limit),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = Muted,
                                     )
@@ -782,7 +788,8 @@ private fun WeekChart(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     // The colour of the card, so that the dashed line does not cross the number out.
-                    Text("${value / unit}", Modifier.background(Color.White).padding(horizontal = 3.dp), style = MaterialTheme.typography.titleSmall)
+                    // The score chart has no limit: nothing there means no game was played that day.
+                    Text(if (value == 0 && limit == 0) "–" else "${value / unit}", Modifier.background(Color.White).padding(horizontal = 3.dp), style = MaterialTheme.typography.titleSmall)
                     val shape = RoundedCornerShape(10.dp)
                     Box(
                         Modifier

@@ -45,6 +45,8 @@
     <string name="nudge_no">ไม่เอาน้า</string>
     <string name="nudge_yawn">ง่วงจังเลย…</string>
     <string name="nudge_mole">อยู่นี่ไง!</string>
+    <string name="nudge_dance">มาเต้นกัน!</string>
+    <string name="nudge_nod">ไม่ได้หลับนะ!</string>
     <string name="nudge_almost">ใกล้ครบเวลาแล้วนะ</string>
     <string name="nudge_half">ไถมาครึ่งทางแล้ว</string>
     <string name="overlay_line2">พักหน่อยไหม</string>
@@ -63,7 +65,7 @@
     <string name="game_over">หมดเวลาแล้ว</string>
     <string name="game_again">เล่นอีกครั้ง</string>
     <string name="game_close">ปิด</string>
-    <string name="notif_title">แจ้งเตือนงาน</string>
+    <string name="notif_title">แจ้งเตือน</string>
     <string name="notif_work">งาน</string>
     <string name="notif_play">เล่น</string>
     <string name="notif_unsure">ไม่แน่ใจ</string>
