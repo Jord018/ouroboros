@@ -776,7 +776,8 @@ private fun WeekChart(
                     verticalArrangement = Arrangement.Bottom,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text("${value / unit}", style = MaterialTheme.typography.titleSmall)
+                    // The colour of the card, so that the dashed line does not cross the number out.
+                    Text("${value / unit}", Modifier.background(Color.White).padding(horizontal = 3.dp), style = MaterialTheme.typography.titleSmall)
                     val shape = RoundedCornerShape(10.dp)
                     Box(
                         Modifier
