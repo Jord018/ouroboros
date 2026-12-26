@@ -3,6 +3,7 @@ package com.ouroboros.app
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -30,6 +31,7 @@ class ScrollWatcherService : AccessibilityService() {
     private val snake by lazy { SnakeOverlay(this) }
     private var lastShownMs: Long? = null
     private var warning = 0
+    private var orientation = Configuration.ORIENTATION_UNDEFINED
     private var nudged = 0
     private var thresholdWatch: Job? = null
 
@@ -38,6 +40,7 @@ class ScrollWatcherService : AccessibilityService() {
 
     override fun onServiceConnected() {
         running = this
+        orientation = resources.configuration.orientation
         Sounds.load(this, R.raw.snake_in, R.raw.snake_bite)
         thresholdWatch?.cancel()
         thresholdWatch = io.launch { thresholdMinutes(this@ScrollWatcherService).collect { thresholdMinutes = it } }
@@ -94,6 +97,13 @@ class ScrollWatcherService : AccessibilityService() {
         handler.removeCallbacks(saveAfterPause)
         handler.postDelayed(saveAfterPause, SCROLL_GAP_MS)
         if (tracker.pendingTotalMs() >= SAVE_EVERY_MS) save()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (newConfig.orientation == orientation) return
+        orientation = newConfig.orientation
+        snake.onTurned()
     }
 
     override fun onInterrupt() = Unit

@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.io.IOException
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
@@ -102,9 +103,15 @@ fun ExportButton(today: LocalDate) {
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) scope.launch {
             val csv = toCsv(ScrollDatabase.get(context).dao().since("").first())
-            withContext(Dispatchers.IO) {
-                context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) }
+            // The chosen place may be full, or a cloud folder that is offline.
+            val saved = withContext(Dispatchers.IO) {
+                try {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) } != null
+                } catch (_: IOException) {
+                    false
+                }
             }
+            Toast.makeText(context, if (saved) R.string.export_done else R.string.export_failed, Toast.LENGTH_SHORT).show()
         }
     }
     SettingRow(R.drawable.ic_export, Color(0xFFD9E6FB), stringResource(R.string.export_csv)) { export.launch("ouroboros-$today.csv") }

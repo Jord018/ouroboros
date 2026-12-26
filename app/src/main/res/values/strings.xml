@@ -70,6 +70,8 @@
     <string name="show_less">Less</string>
     <string name="notif_allow">Allow notification access</string>
     <string name="export_csv">Export data as CSV</string>
+    <string name="export_done">CSV saved</string>
+    <string name="export_failed">Could not save the CSV. Try another folder.</string>
     <string name="pause_banking">Pause to use a banking app</string>
     <string name="paused_toast">Paused. Open Ouroboros to turn the snake back on.</string>
     <string name="shortcut_hint">Tip: set this up once to turn the snake on or off without menus. Settings &gt; Accessibility &gt; Ouroboros &gt; Shortcut &gt; hold both volume keys.</string>

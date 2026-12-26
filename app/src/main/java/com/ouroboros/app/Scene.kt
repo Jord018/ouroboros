@@ -39,7 +39,7 @@ val Scenes = listOf(
     SceneColors(Color(0xFF9FD8F7), Color(0xFFFFEECC), Color(0xFFF7F8ED), Color(0xFF8CCF9A), Color(0xFF4FAF86), Color(0xFF74C69F)),
     SceneColors(Color(0xFFFFEFD0), Color(0xFFFFBFA0), Color(0xFFFFF0DC), Color(0xFFFFB65C), Color(0xFFF59A2E), Color(0xFFFFC26B)),
     SceneColors(Color(0xFFFF9A8A), Color(0xFFB8569C), Color(0xFFFDCEAF), Color(0xFF6E2A86), Color(0xFF2F1552), Color(0xFF5A2C80)),
-    SceneColors(Color(0xFF130D35), Color(0xFF42307E), Color(0xFFE3DEFA), Color(0xFF2C2060), Color(0xFF1A1242), Color(0xFF372A6E), Cream),
+    SceneColors(Color(0xFF130D35), Color(0xFF42307E), Color(0xFFE3DEFA), Color(0xFF1F1549), Color(0xFF150E36), Color(0xFF372A6E), Cream),
 )
 
 /** Where the night's stars are, as shares of the width and height. Beside the big number, clear of the lines of text. */

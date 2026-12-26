@@ -79,6 +79,7 @@ class SnakeOverlay(private val service: AccessibilityService) {
     private val windows = service.getSystemService(WindowManager::class.java)
     private var view: View? = null
     private var visiting = false
+    private var rebuild: (() -> Unit)? = null
 
     /** Set before [show] or [nudge]: which snake comes. */
     var skin = Skin.RAINBOW
@@ -223,12 +224,19 @@ class SnakeOverlay(private val service: AccessibilityService) {
         card.background = scrim()
         windows.addView(card, dimmedParams())
         view = card
+        rebuild = { invite(pose, minutesLine) }
+    }
+
+    /** The card is laid out for one way of holding the phone; the snakes measure themselves in every frame. */
+    fun onTurned() {
+        rebuild?.invoke()
     }
 
     fun hide() {
         view?.let { windows.removeView(it) }
         view = null
         visiting = false
+        rebuild = null
     }
 }
 

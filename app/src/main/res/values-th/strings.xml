@@ -69,6 +69,8 @@
     <string name="show_less">ย่อ</string>
     <string name="notif_allow">อนุญาตให้ดูแจ้งเตือน</string>
     <string name="export_csv">ส่งออกข้อมูลเป็น CSV</string>
+    <string name="export_done">บันทึก CSV แล้ว</string>
+    <string name="export_failed">บันทึก CSV ไม่ได้ ลองเลือกโฟลเดอร์อื่น</string>
     <string name="pause_banking">หยุดพักเพื่อใช้แอปธนาคาร</string>
     <string name="paused_toast">หยุดพักแล้ว เปิด Ouroboros เพื่อเปิดงูอีกครั้ง</string>
     <string name="shortcut_hint">เคล็ดลับ: ตั้งครั้งเดียวแล้วเปิดปิดงูได้โดยไม่ต้องเข้าเมนู ไปที่ ตั้งค่า &gt; การเข้าถึง &gt; Ouroboros &gt; ทางลัด &gt; กดปุ่มเสียงสองปุ่มค้าง</string>
