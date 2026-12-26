@@ -47,7 +47,11 @@ class SnakeFrames(private val assets: AssetManager, private val name: String) {
             inBitmap = spare[slot]
         }
         return assets.open("snake/$name/${files[index]}").use { BitmapFactory.decodeStream(it, null, options) }
-            .also { spare[slot] = it }
+            .also {
+                spare[slot] = it
+                // Sent to the graphics chip now, not in the middle of drawing the next frame.
+                it?.prepareToDraw()
+            }
     }
 }
 
