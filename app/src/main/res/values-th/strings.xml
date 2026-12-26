@@ -22,11 +22,10 @@
     <string name="preview_minutes">นาทีที่ไถ</string>
     <string name="preview_seconds">วินาทีที่ไถ</string>
     <string name="touch_snake">แตะงู</string>
-    <string name="week_summary">เฉลี่ยวันละ %1$d นาที · เส้นแดงคือเกณฑ์ %2$d นาที\nแตะวันเพื่อดูงูของวันนั้น</string>
+    <string name="week_summary">เฉลี่ยวันละ %1$d นาที · เส้นประคือเกณฑ์ %2$d นาที\nแตะวันเพื่อดูงูของวันนั้น</string>
     <string name="from_minutes">%1$d นาที</string>
     <string name="from_seconds">%1$d วิ</string>
-    <string name="threshold_title">ให้งูออกมาเมื่อไถต่อเนื่อง (นาที)</string>
-    <string name="minutes_short">%1$d นาที</string>
+    <string name="threshold_title">ให้งูออกมาเมื่อไถต่อเนื่อง</string>
     <string name="today">วันนี้</string>
     <string name="permission_blocked_help">ถ้าเปิดไม่ได้: ไปที่ ตั้งค่า &gt; แอป &gt; Ouroboros &gt; เมนู ⋮ &gt; อนุญาตการตั้งค่าที่ถูกจำกัด</string>
     <string name="overlay_description">ไถมานานแล้ว พักหน่อยไหม แตะเพื่อปิด</string>
@@ -56,14 +55,16 @@
     <string name="game_target">จุดสีเหลือง</string>
     <string name="game_ready">เริ่มใน %1$d</string>
     <string name="game_over">หมดเวลาแล้ว</string>
-    <string name="game_score">ได้ %1$d คะแนน</string>
     <string name="game_again">เล่นอีกครั้ง</string>
     <string name="game_close">ปิด</string>
     <string name="notif_title">แจ้งเตือนงาน</string>
     <string name="notif_work">งาน</string>
     <string name="notif_play">เล่น</string>
     <string name="notif_unsure">ไม่แน่ใจ</string>
-    <string name="notif_explain">ไม่บังคับ AI ที่รันในเครื่องนี้แยกแจ้งเตือนจากแอปแชต โซเชียล และแอปงาน เป็นงานหรือเล่น ไม่เก็บหรือส่งหัวเรื่องและข้อความไปไหน และลบแจ้งเตือน reel เมื่อคุณเปิดเองเท่านั้น</string>
+    <string name="notif_explain">AI ในเครื่องนี้แยกแจ้งเตือนเป็นงานหรือเล่น ไม่เก็บหรือส่งข้อความไปไหน</string>
+    <string name="notif_explain_more">ไม่บังคับ ดูเฉพาะแอปแชต โซเชียล และแอปงาน ไม่เก็บหรือส่งหัวเรื่องและข้อความไปไหน และลบแจ้งเตือน reel เมื่อคุณเปิดเองเท่านั้น</string>
+    <string name="show_more">ดูเพิ่ม</string>
+    <string name="show_less">ย่อ</string>
     <string name="notif_allow">อนุญาตให้ดูแจ้งเตือน</string>
     <string name="export_csv">ส่งออกข้อมูลเป็น CSV</string>
     <string name="pause_banking">หยุดพักเพื่อใช้แอปธนาคาร</string>
@@ -100,4 +101,8 @@
     <string name="percent_of_limit">นาทีที่ไถ · %1$d%% ของเกณฑ์</string>
     <string name="over_limit">นาทีที่ไถ · เกินเกณฑ์แล้ว</string>
     <string name="take_break">เล่นเกมพัก 30 วินาที</string>
+    <string name="level_title">งูเปลี่ยนท่าตามเวลาไถ</string>
+    <string name="language">ภาษา</string>
+    <string name="minutes_unit">นาที</string>
+    <string name="game_points">คะแนน</string>
 </resources>

@@ -10,13 +10,21 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,6 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,47 +74,46 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun PermissionScreen(onOpenSettings: () -> Unit) = MessageScreen(
-    title = stringResource(R.string.permission_title),
-    stringResource(R.string.permission_reads),
-    stringResource(R.string.permission_local),
-    header = {
-        SnakeLoop("0", Modifier.size(220.dp))
-    },
-) {
-    BouncyButton(stringResource(R.string.permission_button), onOpenSettings)
-    // Restricted settings only exist from Android 13; on older phones the hint leads to a page without the switch.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Text(
-            stringResource(R.string.permission_blocked_help),
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-        )
+private fun PermissionScreen(onOpenSettings: () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize().background(Sheet)) {
+    val sky = (maxHeight * 0.43f).coerceIn(240.dp, 420.dp)
+    StatusBarIcons(dark = true)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Box(Modifier.fillMaxWidth().height(sky), contentAlignment = Alignment.BottomCenter) {
+            Scene(0, Modifier.matchParentSize(), sun = sky * 0.68f, sunY = 0.58f)
+            SnakeLoop("heart", Modifier.fillMaxWidth().height(sky * 0.56f).offset(y = (-20).dp))
+        }
+        SheetBelow(0, Modifier.navigationBarsPadding()) {
+            Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(
+                    stringResource(R.string.permission_title),
+                    Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                )
+                Promise(R.drawable.ic_eye, Color(0xFFFFDFA8), R.string.permission_reads)
+                Promise(R.drawable.ic_lock, Color(0xFFCDEFE2), R.string.permission_local)
+                BouncyButton(stringResource(R.string.permission_button), onOpenSettings)
+                // Restricted settings only exist from Android 13; on older phones the hint leads to a page without the switch.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    Text(
+                        stringResource(R.string.permission_blocked_help),
+                        Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Muted,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun MessageScreen(
-    title: String,
-    vararg paragraphs: String,
-    header: @Composable () -> Unit = {},
-    action: @Composable () -> Unit = {},
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(LevelBackground[0])
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        header()
-        Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-        paragraphs.forEach { Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center) }
-        action()
+private fun Promise(icon: Int, circle: Color, text: Int) = Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Box(Modifier.size(42.dp).background(circle, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp))
     }
+    Text(stringResource(text), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
 }
 
 @Preview(showBackground = true)

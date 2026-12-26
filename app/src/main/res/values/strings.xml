@@ -23,11 +23,10 @@
     <string name="preview_minutes">min scrolled</string>
     <string name="preview_seconds">sec scrolled</string>
     <string name="touch_snake">Touch the snake</string>
-    <string name="week_summary">Average %1$d min a day · red line: your %2$d min limit\nTap a day to see its snake.</string>
+    <string name="week_summary">Average %1$d min a day · dashed line: your %2$d min limit\nTap a day to see its snake.</string>
     <string name="from_minutes">%1$d min</string>
     <string name="from_seconds">%1$d sec</string>
-    <string name="threshold_title">Show the snake after scrolling non-stop for (minutes)</string>
-    <string name="minutes_short">%1$d min</string>
+    <string name="threshold_title">Show the snake after scrolling non-stop</string>
     <string name="today">Today</string>
     <string name="permission_blocked_help">Can\'t turn it on? Go to Settings &gt; Apps &gt; Ouroboros &gt; ⋮ menu &gt; Allow restricted settings</string>
     <string name="overlay_description">Long scroll. Take a break? Tap to close.</string>
@@ -57,14 +56,16 @@
     <string name="game_target">Yellow dot</string>
     <string name="game_ready">Starting in %1$d</string>
     <string name="game_over">Time is up</string>
-    <string name="game_score">Score %1$d</string>
     <string name="game_again">Play again</string>
     <string name="game_close">Close</string>
     <string name="notif_title">Work notifications</string>
     <string name="notif_work">Work</string>
     <string name="notif_play">Play</string>
     <string name="notif_unsure">Unsure</string>
-    <string name="notif_explain">Optional. An AI running on this phone sorts chat, social and work app notifications into work and play. Titles and text are never saved or sent anywhere. Reel notifications are removed only if you switch that on.</string>
+    <string name="notif_explain">AI on this phone sorts notifications into work and play. Text is never saved or sent.</string>
+    <string name="notif_explain_more">Optional. It covers chat, social and work apps only. Titles and text are never saved or sent anywhere. Reel notifications are removed only if you switch that on.</string>
+    <string name="show_more">More</string>
+    <string name="show_less">Less</string>
     <string name="notif_allow">Allow notification access</string>
     <string name="export_csv">Export data as CSV</string>
     <string name="pause_banking">Pause to use a banking app</string>
@@ -101,4 +102,8 @@
     <string name="percent_of_limit">min scrolled · %1$d%% of your limit</string>
     <string name="over_limit">min scrolled · over your limit</string>
     <string name="take_break">Play a 30-second break</string>
+    <string name="level_title">The snake changes as you scroll</string>
+    <string name="language">Language</string>
+    <string name="minutes_unit">min</string>
+    <string name="game_points">points</string>
 </resources>

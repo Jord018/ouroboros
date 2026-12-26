@@ -16,7 +16,7 @@ class SnakeLoopTest {
     @Test
     fun everyLoopHasFramesOfOneSize() {
         val assets = ApplicationProvider.getApplicationContext<Context>().assets
-        for (name in LevelFill.indices.flatMap { level -> (0L..3L).map { snakePose(level, LocalDate.ofEpochDay(it)) } } + listOf("ball", "heart", "lock", "startled") + Peek.entries.map { it.loop }) {
+        for (name in Scenes.indices.flatMap { level -> (0L..3L).map { snakePose(level, LocalDate.ofEpochDay(it)) } } + listOf("ball", "heart", "lock", "startled") + Peek.entries.map { it.loop }) {
             val files = assets.list("snake/$name").orEmpty()
             assertTrue(name, files.size > 24)
             Peek.entries.find { it.loop == name }?.let { assertEquals(name, it.frames, files.size) }

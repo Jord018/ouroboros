@@ -9,18 +9,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,10 +41,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
@@ -88,38 +102,48 @@ private fun Game(onClose: () -> Unit) {
         saveScore(context, today, score)
     }
 
-    Column(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    StatusBarIcons(dark = left == 0)
+    if (left == 0) Result(score, best, onClose) {
+        ready = READY_SECONDS
+        left = GAME_SECONDS
+        score = 0
+        round++
+    } else Column(
+        Modifier
+            .fillMaxSize()
+            .background(GameNight)
+            .safeDrawingPadding()
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // Time left.
+        Box(Modifier.fillMaxWidth().height(12.dp).background(Cream.copy(alpha = 0.15f), CircleShape)) {
+            Box(Modifier.fillMaxWidth(left / GAME_SECONDS.toFloat()).fillMaxHeight().background(TimeLeft, CircleShape))
+        }
         Text(
-            stringResource(if (left > 0) R.string.game_instruction else R.string.game_over),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            when {
-                ready > 0 -> stringResource(R.string.game_ready, ready)
-                left > 0 -> stringResource(R.string.game_status, left, score)
-                else -> stringResource(R.string.game_score, score)
-            },
+            stringResource(R.string.game_instruction),
+            Modifier.padding(top = 12.dp),
             style = MaterialTheme.typography.headlineSmall,
+            color = Cream,
+            textAlign = TextAlign.Center,
         )
-        if (left > 0) {
-            // No dot is lit until the game starts.
-            val lit = if (ready > 0) -1 else odd
-            val description = stringResource(R.string.game_target)
+        Text(
+            if (ready > 0) stringResource(R.string.game_ready, ready) else stringResource(R.string.game_status, left, score),
+            color = Cream,
+        )
+        // No dot is lit until the game starts.
+        val lit = if (ready > 0) -1 else odd
+        val description = stringResource(R.string.game_target)
+        Column(Modifier.widthIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             for (row in 0 until 3) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     for (column in 0 until 3) {
                         val dot = row * 3 + column
                         Box(
                             Modifier
                                 .weight(1f)
-                                .aspectRatio(1f)
-                                .clip(CircleShape)
-                                // Differs in lightness as well as hue, for colour-blind players.
-                                .background(if (dot == lit) Color(0xFFFFC107) else Color(0xFFE4E4E8))
+                                .gameDot(dot == lit)
                                 .semantics { if (dot == lit) contentDescription = description }
                                 .clickable {
                                     if (dot == lit) {
@@ -132,18 +156,50 @@ private fun Game(onClose: () -> Unit) {
                     }
                 }
             }
-        } else {
-            SnakeLoop("heart", Modifier.fillMaxWidth().aspectRatio(1.3f))
-            Text(stringResource(R.string.game_best, best))
-            SecondaryButton(stringResource(R.string.game_again)) {
-                ready = READY_SECONDS
-                left = GAME_SECONDS
-                score = 0
-                round++
-            }
-            BouncyButton(stringResource(R.string.game_close), onClose)
         }
         // Small while playing, so a missed dot does not close the game.
-        if (left > 0) Button(onClick = onClose) { Text(stringResource(R.string.game_close)) }
+        Button(
+            onClick = onClose,
+            colors = ButtonDefaults.buttonColors(containerColor = Cream.copy(alpha = 0.15f), contentColor = Cream),
+        ) { Text(stringResource(R.string.game_close), Modifier.padding(horizontal = 24.dp)) }
+        SnakeLoop("startled", Modifier.fillMaxWidth().weight(1f))
+    }
+}
+
+/** The game's own purple, also on the Focus tab so that it is not mistaken for the sky on Home. */
+val GameNight = Brush.verticalGradient(listOf(Color(0xFF3A206E), Color(0xFF2A164B), Ink))
+
+/** Differs in lightness as well as hue when [lit], for colour-blind players. */
+fun Modifier.gameDot(lit: Boolean) = aspectRatio(1f)
+    .clip(CircleShape)
+    .background(if (lit) Sunny else Color(0xFF4A2E86))
+    .drawBehind { flower(if (lit) Cream else Color(0xFF5D3FA0), center, size.minDimension * 0.34f) }
+
+private val TimeLeft = Brush.horizontalGradient(listOf(Color(0xFF5049DE), Color(0xFFAB2DB7), Color(0xFFF35266), Sunny))
+
+@Composable
+private fun Result(score: Int, best: Int, onClose: () -> Unit, onAgain: () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize().background(Sheet)) {
+    val sky = (maxHeight * 0.49f).coerceIn(240.dp, 460.dp)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Box(Modifier.fillMaxWidth().height(sky), contentAlignment = Alignment.BottomCenter) {
+            Scene(0, Modifier.matchParentSize(), sun = sky * 0.68f, sunY = 0.5f)
+            SnakeLoop("heart", Modifier.fillMaxWidth().height(sky * 0.56f).offset(y = (-24).dp))
+        }
+        SheetBelow(0, Modifier.navigationBarsPadding()) {
+            Column(
+                Modifier.fillMaxWidth().padding(top = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.game_over), style = MaterialTheme.typography.titleLarge)
+                BigNumber(score, 88.dp, Pink)
+                Text(stringResource(R.string.game_points), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.game_best, best), color = Muted, modifier = Modifier.padding(bottom = 12.dp))
+                BouncyButton(stringResource(R.string.game_again), onAgain)
+                TextButton(onClick = onClose, Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.game_close), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
     }
 }

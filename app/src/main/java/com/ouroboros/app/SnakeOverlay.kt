@@ -7,10 +7,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -147,16 +149,18 @@ class SnakeOverlay(private val service: AccessibilityService) {
             setOnClickListener { hide() }
         }
         card.addView(InviteView(service, pose, if (pose == null) service.getString(R.string.invite_line) else minutesLine, onDone = ::hide), LinearLayout.LayoutParams.MATCH_PARENT, (metrics.widthPixels * 0.95f).toInt())
-        fun button(text: Int, colour: Int, textColour: Int, onClick: () -> Unit) = card.addView(
+        fun button(text: Int, colour: Int, textColour: Int, edge: Int = colour, onClick: () -> Unit) = card.addView(
             Button(service).apply {
                 setText(text)
                 isAllCaps = false
                 textSize = 17f
+                typeface = resources.getFont(R.font.mitr_medium)
                 setTextColor(textColour)
                 stateListAnimator = null
                 background = GradientDrawable().apply {
                     setColor(colour)
                     cornerRadius = 28 * dp
+                    setStroke((1.5f * dp).toInt(), edge)
                 }
                 setOnClickListener { onClick() }
             },
@@ -164,16 +168,16 @@ class SnakeOverlay(private val service: AccessibilityService) {
                 setMargins((32 * dp).toInt(), (12 * dp).toInt(), (32 * dp).toInt(), 0)
             },
         )
-        val dark = Color.rgb(44, 44, 48)
-        button(R.string.leave_app, Color.WHITE, Color.rgb(15, 15, 17)) {
+        // One pink button: the game when it is offered, else the way out.
+        button(R.string.leave_app, if (pose == null) CREAM else PINK, if (pose == null) PLUM else Color.WHITE) {
             hide()
             service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
         }
-        if (pose == null) button(R.string.game_play, dark, Color.WHITE) {
+        if (pose == null) button(R.string.game_play, PINK, Color.WHITE) {
             hide()
             service.startActivity(Intent(service, GameActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
-        button(R.string.game_later, dark, Color.WHITE) { hide() }
+        button(R.string.game_later, PLUM, Color.WHITE, edge = Color.argb(140, 255, 244, 222)) { hide() }
         windows.addView(card, dimmedParams())
         view = card
     }
@@ -184,6 +188,16 @@ class SnakeOverlay(private val service: AccessibilityService) {
         visiting = false
     }
 }
+
+// Plain numbers: Color.rgb() here would break the unit tests that run without Android.
+private val PLUM = 0xFF25123F.toInt()
+private val CREAM = 0xFFFFF4DE.toInt()
+private val PINK = 0xFFD81E6B.toInt()
+private val MUTED = 0xFF6B5D7E.toInt()
+private val RAINBOW = intArrayOf(0xFFFFC83D.toInt(), 0xFFF35266.toInt(), 0xFFAB2DB7.toInt(), 0xFF5049DE.toInt())
+private val ASHES = intArrayOf(0xFF8C84AA.toInt(), 0xFF6E6591.toInt(), 0xFF585082.toInt(), 0xFF3E3769.toInt())
+
+private fun Int.withAlpha(alpha: Int) = Color.argb(alpha, Color.red(this), Color.green(this), Color.blue(this))
 
 /** A view that plays assets/snake/[loop], if any, draws itself for [showMs] and then calls [onDone]. */
 private abstract class SnakeView(
@@ -232,41 +246,96 @@ private abstract class SnakeView(
     /** 0 to 1 while [shownMs] goes from [from] to [to], a little past 1 on the way. */
     protected fun pop(from: Float, to: Float) = OVERSHOOT.getInterpolation(((shownMs - from) / (to - from)).coerceIn(0f, 1f))
 
-    /** White speech bubble with its lowest point at [bottom]. [tailX] is where it points; null for no tail. */
-    protected fun drawBubble(canvas: Canvas, cx: Float, bottom: Float, maxWidth: Float, title: String, line2: String, tailX: Float?, alpha: Int) {
-        val dp = resources.displayMetrics.density
-        paint.textAlign = Paint.Align.CENTER
-        fun fit(text: String, sp: Float, bold: Boolean): Float {
-            paint.typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
-            paint.textSize *= ((maxWidth - 40 * dp) / paint.measureText(text)).coerceAtMost(1f)
-            return paint.textSize
+    protected val heavy: Typeface = resources.getFont(R.font.mitr_semibold)
+    protected val medium: Typeface = resources.getFont(R.font.mitr_medium)
+    private val scallops = Path()
+    private var scallopsRadius = 0f
+
+    /** Built at its final size: before Android 9 a path drawn on a scaled canvas comes out blurred. */
+    private fun scallops(radius: Float): Path {
+        if (radius != scallopsRadius) {
+            scallopsRadius = radius
+            scallops.rewind()
+            for (step in 0..360) {
+                val angle = step * PI.toFloat() / 180
+                val out = radius * (0.965f + 0.035f * cos(20 * angle))
+                if (step == 0) scallops.moveTo(out, 0f) else scallops.lineTo(out * cos(angle), out * sin(angle))
+            }
+            scallops.close()
         }
-        val small = fit(line2, 15f, false)
+        return scallops
+    }
+
+    /** Sets [paint] up for [text] at [sp], smaller if it would be wider than [maxWidth]. Returns the size in pixels. */
+    protected fun fit(text: String, sp: Float, face: Typeface, maxWidth: Float): Float {
+        paint.textAlign = Paint.Align.CENTER
+        paint.typeface = face
+        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
+        paint.textSize *= (maxWidth / paint.measureText(text)).coerceAtMost(1f)
+        return paint.textSize
+    }
+
+    protected fun drawWords(canvas: Canvas, text: String, cx: Float, baseline: Float, sp: Float, face: Typeface, colour: Int, maxWidth: Float) {
+        fit(text, sp, face, maxWidth)
+        paint.color = colour
+        canvas.drawText(text, cx, baseline, paint)
+    }
+
+    /** Eight small flowers in a circle, in a drawing where the disc has radius 1. */
+    protected fun drawFlowers(canvas: Canvas, colour: Int, away: Float) {
+        paint.color = colour
+        repeat(8) {
+            canvas.save()
+            canvas.rotate(it * 45f)
+            canvas.translate(0f, -away)
+            repeat(8) {
+                canvas.rotate(45f)
+                canvas.drawOval(-0.022f, -0.1f, 0.022f, -0.02f, paint)
+            }
+            canvas.restore()
+        }
+    }
+
+    /** The disc with a wavy rim behind a snake: the colours of its skin, or [grey] once it has given up. */
+    protected fun drawBadge(canvas: Canvas, cx: Float, cy: Float, radius: Float, grey: Boolean, alpha: Int) {
+        canvas.save()
+        canvas.translate(cx, cy)
+        paint.color = Color.BLACK.withAlpha(alpha)
+        val corner = 0.7f * radius
+        paint.shader = LinearGradient(-corner, -corner, corner, corner, if (grey) ASHES else RAINBOW, null, Shader.TileMode.CLAMP)
+        canvas.drawPath(scallops(radius), paint)
+        paint.shader = null
+        canvas.scale(radius, radius)
+        paint.color = (if (grey) Color.rgb(233, 227, 250) else CREAM).withAlpha(alpha)
+        canvas.drawCircle(0f, 0f, 0.86f, paint)
+        drawFlowers(canvas, (if (grey) Color.rgb(212, 202, 242) else Color.rgb(255, 225, 177)).withAlpha(alpha), 0.68f)
+        canvas.restore()
+    }
+
+    /** Speech bubble with a rim in the colours of the snake and its lowest point at [bottom], above the head at [tailX]. */
+    protected fun drawBubble(canvas: Canvas, cx: Float, bottom: Float, maxWidth: Float, title: String, line2: String, tailX: Float) {
+        val dp = resources.displayMetrics.density
+        val inside = maxWidth - 40 * dp
+        val small = fit(line2, 15f, Typeface.DEFAULT, inside)
         val smallWidth = paint.measureText(line2)
-        val large = fit(title, 20f, true)
+        val large = fit(title, 20f, heavy, inside)
         val half = maxOf(smallWidth, paint.measureText(title)) / 2 + 20 * dp
         val middle = cx.coerceIn(half + 8 * dp, maxOf(half + 8 * dp, width - half - 8 * dp))
-        val tail = if (tailX == null) 0f else 9 * dp
-        val base = bottom - tail
-        val top = base - (large + small) * 1.35f - 20 * dp
-        paint.color = Color.argb(alpha, 255, 255, 255)
+        val base = bottom - 18 * dp
+        val top = base - (large + small) * 1.35f - 22 * dp
+        paint.color = Color.BLACK
+        paint.shader = LinearGradient(middle - half, top, middle + half, base, RAINBOW, null, Shader.TileMode.CLAMP)
         canvas.drawRoundRect(middle - half, top, middle + half, base, 22 * dp, 22 * dp, paint)
-        if (tailX != null) {
-            val x = tailX.coerceIn(middle - half + 30 * dp, middle + half - 30 * dp)
-            canvas.drawPath(Path().apply {
-                moveTo(x - 10 * dp, base - 1)
-                lineTo(x + 10 * dp, base - 1)
-                lineTo(x, bottom)
-                close()
-            }, paint)
-        }
-        paint.color = Color.argb(alpha, 15, 15, 17)
-        canvas.drawText(title, middle, top + 10 * dp + large * 1.05f, paint)
-        paint.typeface = Typeface.DEFAULT
-        paint.textSize = small
-        paint.color = Color.argb(alpha, 95, 95, 102)
-        canvas.drawText(line2, middle, base - 10 * dp - small * 0.35f, paint)
+        paint.shader = null
+        paint.color = Color.rgb(255, 251, 243)
+        val rim = 3 * dp
+        canvas.drawRoundRect(middle - half + rim, top + rim, middle + half - rim, base - rim, 19 * dp, 19 * dp, paint)
+        // Two dots lead down to the head.
+        val x = tailX.coerceIn(middle - half + 30 * dp, middle + half - 30 * dp)
+        canvas.drawCircle(x, base + 7 * dp, 5 * dp, paint)
+        canvas.drawCircle(x, base + 15 * dp, 3 * dp, paint)
+        drawWords(canvas, title, middle, top + 11 * dp + large * 1.05f, 20f, heavy, PLUM, inside)
+        drawWords(canvas, line2, middle, base - 11 * dp - small * 0.35f, 15f, Typeface.DEFAULT, MUTED, inside)
     }
 
     private companion object {
@@ -294,7 +363,7 @@ private class CrawlView(context: Context, onDone: () -> Unit) : SnakeView(contex
         val bottom = height - tall - width * 0.01f
         val size = pop(1_600f, 1_950f)
         canvas.scale(size, size, head, bottom)
-        drawBubble(canvas, head, bottom, width * 0.8f, context.getString(R.string.nudge_title), context.getString(R.string.nudge_half), head, 255)
+        drawBubble(canvas, head, bottom, width * 0.8f, context.getString(R.string.nudge_title), context.getString(R.string.nudge_half), head)
     }
 }
 
@@ -329,7 +398,7 @@ private class PeekView(context: Context, private val peek: Peek, private val lin
         val bottom = top + tall * peek.bubbleY
         val size = pop(from, from + 350f)
         canvas.scale(size, size, head, bottom)
-        drawBubble(canvas, width * peek.bubbleX, bottom, width * 0.7f, context.getString(peek.title), line2, head, 255)
+        drawBubble(canvas, width * peek.bubbleX, bottom, width * 0.7f, context.getString(peek.title), line2, head)
     }
 }
 
@@ -340,15 +409,16 @@ private class InviteView(context: Context, private val pose: String?, private va
         super.onDraw(canvas)
         val picture = frame ?: return
         val cx = width / 2f
-        val scale = min(width * 0.8f / picture.width, width * 0.66f / picture.height)
+        val radius = width * 0.37f
+        val cy = radius + width * 0.01f
+        drawBadge(canvas, cx, cy, radius, grey = pose == "4", alpha = 255)
+        val scale = min(width * 0.76f / picture.width, width * 0.56f / picture.height)
         val wide = picture.width * scale
-        val tall = picture.height * scale
+        val ground = cy + radius * 0.72f
         paint.alpha = 255
-        canvas.drawBitmap(picture, null, RectF(cx - wide / 2, height - tall, cx + wide / 2, height.toFloat()), paint)
-        // The ball player's head is at its left; the other poses have theirs near the top middle.
-        val head = if (pose == null) cx - wide * 0.35f else cx
-        val bottom = if (pose == null) height - tall * 0.86f else height - tall - width * 0.02f
-        drawBubble(canvas, head, bottom, width * 0.6f, context.getString(R.string.invite_title), line2, head, 255)
+        canvas.drawBitmap(picture, null, RectF(cx - wide / 2, ground - picture.height * scale, cx + wide / 2, ground), paint)
+        drawWords(canvas, context.getString(R.string.invite_title), cx, width * 0.85f, 24f, heavy, CREAM, width * 0.86f)
+        drawWords(canvas, line2, cx, width * 0.92f, 16f, Typeface.DEFAULT, CREAM, width * 0.86f)
     }
 }
 
@@ -388,31 +458,40 @@ private class WarningView(
         val alpha = (255 * (1f - fade)).toInt()
         canvas.scale(1f - 0.3f * fade, 1f - 0.3f * fade, cx, cy)
 
-        val hintY: Float
+        val hint = context.getString(R.string.overlay_close)
         if (pose == null) {
             val ring = width * 0.38f
+            canvas.save()
+            canvas.translate(cx, cy)
+            canvas.scale(ring, ring)
+            paint.color = CREAM.withAlpha(alpha)
+            canvas.drawCircle(0f, 0f, 0.98f, paint)
+            drawFlowers(canvas, Color.rgb(255, 225, 177).withAlpha(alpha), 0.7f)
+            canvas.restore()
             drawRing(canvas, cx, cy, ring, progress, alpha)
-            drawBubble(canvas, cx, cy + ring * 0.3f, ring * 1.55f, title, line2, null, alpha)
-            hintY = cy + ring * 0.52f
-        } else {
-            val ground = cy + width * 0.43f
-            val picture = frame ?: return
-            val scale = min(width * 0.8f / picture.width, width * 0.66f / picture.height)
-            val size = scale * pop(0f, 450f)
+            drawWords(canvas, title, cx, cy - ring * 0.08f, 24f, heavy, PLUM.withAlpha(alpha), ring * 1.2f)
+            drawWords(canvas, line2, cx, cy + ring * 0.16f, 17f, medium, PINK.withAlpha(alpha), ring * 1.2f)
+            drawWords(canvas, hint, cx, cy + ring * 0.38f, 14f, Typeface.DEFAULT, MUTED.withAlpha(alpha), ring * 1.1f)
+            return
+        }
+        val radius = width * 0.42f
+        val rise = pop(0f, 450f)
+        drawBadge(canvas, cx, cy, radius * rise, grey = pose == "4", alpha = alpha)
+        drawWords(canvas, title, cx, cy - radius - width * 0.14f, 28f, heavy, CREAM.withAlpha(alpha), width * 0.9f)
+        drawWords(canvas, line2, cx, cy - radius - width * 0.06f, 17f, Typeface.DEFAULT, CREAM.withAlpha(alpha), width * 0.9f)
+        frame?.let { picture ->
+            val size = min(width * 0.84f / picture.width, width * 0.7f / picture.height) * rise
+            val ground = cy + radius * 0.72f
             paint.alpha = alpha
             canvas.drawBitmap(picture, null, RectF(cx - picture.width * size / 2, ground - picture.height * size, cx + picture.width * size / 2, ground), paint)
-            if (shownMs > 300f) drawBubble(canvas, cx, ground - picture.height * scale - width * 0.02f, width * 0.86f, title, line2, cx, alpha)
-            hintY = ground + width * 0.07f
         }
-        val hint = context.getString(R.string.overlay_close)
-        paint.typeface = Typeface.DEFAULT
-        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, resources.displayMetrics)
         // A solid pill: the app underneath may have text right here.
-        val half = paint.measureText(hint) / 2 + paint.textSize
-        paint.color = Color.argb(alpha, 44, 44, 48)
-        canvas.drawRoundRect(cx - half, hintY - paint.textSize * 1.5f, cx + half, hintY + paint.textSize * 0.8f, half, half, paint)
-        paint.color = Color.argb(alpha, 255, 255, 255)
-        canvas.drawText(hint, cx, hintY, paint)
+        val hintY = cy + radius + width * 0.1f
+        val letters = fit(hint, 14f, Typeface.DEFAULT, width * 0.8f)
+        val half = paint.measureText(hint) / 2 + letters
+        paint.color = PLUM.withAlpha(alpha)
+        canvas.drawRoundRect(cx - half, hintY - letters * 1.5f, cx + half, hintY + letters * 0.8f, half, half, paint)
+        drawWords(canvas, hint, cx, hintY, 14f, Typeface.DEFAULT, CREAM.withAlpha(alpha), width * 0.8f)
     }
 
     private fun drawRing(canvas: Canvas, cx: Float, cy: Float, ring: Float, progress: Float, alpha: Int) {

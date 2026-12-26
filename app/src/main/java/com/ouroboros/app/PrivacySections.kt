@@ -5,10 +5,9 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,8 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -72,8 +72,9 @@ fun ShareSection(rows: List<ScrollMinute>, scores: List<Pair<LocalDate, Int>>, t
         focusLine.takeIf { shareFocus },
     )
 
-    Section {
-        Text(stringResource(R.string.share_title), style = MaterialTheme.typography.titleMedium)
+    var open by rememberSaveable { mutableStateOf(false) }
+    SettingRow(R.drawable.ic_share, Color(0xFFCDEFE2), stringResource(R.string.share_title)) { open = !open }
+    if (open) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pick(R.string.share_minutes, shareMinutes) { shareMinutes = it }
             Pick(R.string.share_apps, shareApps && apps.isNotEmpty(), apps.isNotEmpty()) { shareApps = it }
@@ -85,14 +86,11 @@ fun ShareSection(rows: List<ScrollMinute>, scores: List<Pair<LocalDate, Int>>, t
             if (lines.isEmpty()) stringResource(R.string.share_nothing) else lines.joinToString("\n"),
             style = MaterialTheme.typography.bodyMedium,
         )
-        if (lines.isNotEmpty()) Button(
-            onClick = {
-                val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_TEXT, lines.joinToString("\n") + "\n— Ouroboros")
-                context.startActivity(Intent.createChooser(send, null))
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.share_button)) }
+        if (lines.isNotEmpty()) BouncyButton(stringResource(R.string.share_button)) {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, lines.joinToString("\n") + "\n— Ouroboros")
+            context.startActivity(Intent.createChooser(send, null))
+        }
     }
 }
 
@@ -109,12 +107,12 @@ fun ExportButton(today: LocalDate) {
             }
         }
     }
-    SecondaryButton(stringResource(R.string.export_csv)) { export.launch("ouroboros-$today.csv") }
+    SettingRow(R.drawable.ic_export, Color(0xFFD9E6FB), stringResource(R.string.export_csv)) { export.launch("ouroboros-$today.csv") }
 }
 
 @Composable
 private fun Pick(label: Int, picked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) =
-    FilterChip(picked, onClick = { onChange(!picked) }, label = { Text(stringResource(label)) }, enabled = enabled)
+    FilterChip(picked, onClick = { onChange(!picked) }, label = { Text(stringResource(label)) }, enabled = enabled, colors = chipColors(), border = null)
 
 /** Erases the history this app recorded, after asking. Settings and permissions stay. */
 @Composable
@@ -123,7 +121,7 @@ fun DeleteDataButton() {
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
 
-    SecondaryButton(stringResource(R.string.delete_data), MaterialTheme.colorScheme.error) { asking = true }
+    SettingRow(R.drawable.ic_delete, Color(0xFFFFD9DC), stringResource(R.string.delete_data), MaterialTheme.colorScheme.error) { asking = true }
     if (asking) {
         AlertDialog(
             onDismissRequest = { asking = false },
