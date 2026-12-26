@@ -53,10 +53,12 @@ private val NUDGE_AT = listOf(0.5f, 0.85f)
 /** How many of [NUDGE_AT] this scroll session has passed; 0 again once the limit is reached and warnings take over. */
 fun nudgesDue(continuousMs: Long, thresholdMinutes: Int): Int {
     val share = continuousMs / (thresholdSeconds(thresholdMinutes) * 1_000f)
-    return if (share >= 1f) 0 else NUDGE_AT.count { share >= it }
+    // In demo mode the second visit would be cut off by the warning four seconds later.
+    val most = if (thresholdMinutes <= DEMO_THRESHOLD_MINUTES) 1 else NUDGE_AT.size
+    return if (share >= 1f) 0 else NUDGE_AT.count { share >= it }.coerceAtMost(most)
 }
 
-/** Shows the snake above the current app for about eight seconds. Tapping it closes it. */
+/** Shows the snake above the current app for about nine seconds. Any touch closes it. */
 class SnakeOverlay(private val service: AccessibilityService) {
     private companion object {
         // The first warning is the snake biting its tail; it looks worse each time the user scrolls on.
@@ -118,27 +120,29 @@ class SnakeOverlay(private val service: AccessibilityService) {
         val snake = WarningView(service, pose, service.getString(title), line2, onDone = ::invite)
         snake.setOnClickListener { hide() }
         snake.contentDescription = service.getString(R.string.overlay_description)
-        // Only as tall as the snake: touches above and below still reach the app underneath, though all of it is dimmed.
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            (service.resources.displayMetrics.widthPixels * 1.1f).toInt(),
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_DIM_BEHIND,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.CENTER
-            dimAmount = 0.6f
-        }
-        windows.addView(snake, params)
+        windows.addView(snake, dimmedParams())
         view = snake
     }
 
-    /** After the warning (not when it was tapped away): offer the focus game. Ignored invitations leave on their own. */
+    /** Covers the app, so a touch or swipe closes the snake instead of pressing something in the dimmed app. */
+    private fun dimmedParams() = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+        PixelFormat.TRANSLUCENT,
+    ).apply { dimAmount = 0.6f }
+
+    /** After the warning (not when it was tapped away): offer a way out, or the focus game. Ignored invitations leave on their own. */
     private fun invite() {
         hide()
         val metrics = service.resources.displayMetrics
         val dp = metrics.density
-        val card = LinearLayout(service).apply { orientation = LinearLayout.VERTICAL }
+        val card = LinearLayout(service).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setOnClickListener { hide() }
+        }
         card.addView(InviteView(service, onDone = ::hide), LinearLayout.LayoutParams.MATCH_PARENT, (metrics.widthPixels * 0.95f).toInt())
         fun button(text: Int, colour: Int, textColour: Int, onClick: () -> Unit) = card.addView(
             Button(service).apply {
@@ -157,22 +161,17 @@ class SnakeOverlay(private val service: AccessibilityService) {
                 setMargins((32 * dp).toInt(), (12 * dp).toInt(), (32 * dp).toInt(), 0)
             },
         )
-        button(R.string.game_play, Color.WHITE, Color.rgb(15, 15, 17)) {
+        val dark = Color.rgb(44, 44, 48)
+        button(R.string.leave_app, Color.WHITE, Color.rgb(15, 15, 17)) {
+            hide()
+            service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+        }
+        button(R.string.game_play, dark, Color.WHITE) {
             hide()
             service.startActivity(Intent(service, GameActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
-        button(R.string.game_later, Color.argb(70, 255, 255, 255), Color.WHITE) { hide() }
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_DIM_BEHIND,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.CENTER
-            dimAmount = 0.6f
-        }
-        windows.addView(card, params)
+        button(R.string.game_later, dark, Color.WHITE) { hide() }
+        windows.addView(card, dimmedParams())
         view = card
     }
 
@@ -389,7 +388,7 @@ private class WarningView(
             drawBubble(canvas, cx, cy + ring * 0.3f, ring * 1.55f, title, line2, null, alpha)
             hintY = cy + ring * 0.52f
         } else {
-            val ground = height - width * 0.12f
+            val ground = cy + width * 0.43f
             val picture = frame ?: return
             val scale = min(width * 0.8f / picture.width, width * 0.66f / picture.height)
             val size = scale * pop(0f, 450f)
@@ -398,10 +397,15 @@ private class WarningView(
             if (shownMs > 300f) drawBubble(canvas, cx, ground - picture.height * scale - width * 0.02f, width * 0.86f, title, line2, cx, alpha)
             hintY = ground + width * 0.07f
         }
+        val hint = context.getString(R.string.overlay_close)
         paint.typeface = Typeface.DEFAULT
-        paint.color = Color.argb(alpha * 9 / 10, 255, 255, 255)
         paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, resources.displayMetrics)
-        canvas.drawText(context.getString(R.string.overlay_close), cx, hintY, paint)
+        // A solid pill: the app underneath may have text right here.
+        val half = paint.measureText(hint) / 2 + paint.textSize
+        paint.color = Color.argb(alpha, 44, 44, 48)
+        canvas.drawRoundRect(cx - half, hintY - paint.textSize * 1.5f, cx + half, hintY + paint.textSize * 0.8f, half, half, paint)
+        paint.color = Color.argb(alpha, 255, 255, 255)
+        canvas.drawText(hint, cx, hintY, paint)
     }
 
     private fun drawRing(canvas: Canvas, cx: Float, cy: Float, ring: Float, progress: Float, alpha: Int) {
@@ -432,11 +436,11 @@ private class WarningView(
     }
 
     private companion object {
-        const val SHOW_MS = 8_000f
+        const val SHOW_MS = 9_500f
         const val COLUMNS = 120
 
-        // The moment, out of 1, when the snake reaches its own tail.
-        const val BITE = 0.7f
+        // The moment, out of 1, when the snake reaches its own tail. The ring then stays for three seconds.
+        const val BITE = 0.59f
 
         // Where things are in snake_strip: the snout and the part of the tail held in the mouth, as
         // shares of its length, and the line that follows the path, as a share of its height.

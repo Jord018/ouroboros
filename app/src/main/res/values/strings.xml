@@ -14,7 +14,7 @@
         <item>Still doing fine</item>
         <item>Getting tired</item>
         <item>Worn out. Rest your eyes?</item>
-        <item>Exhausted. That was a lot of scrolling today.</item>
+        <item>Exhausted. That was a lot of scrolling.</item>
     </string-array>
     <string name="snake_description">Snake at level %1$d of 4</string>
     <string name="week_title">Last 7 days (minutes)</string>
@@ -42,6 +42,7 @@
     <string name="game_play">Play 30 seconds</string>
     <string name="invite_title">Want to play?</string>
     <string name="invite_line">A 30-second focus game</string>
+    <string name="leave_app">Leave the app</string>
     <string name="game_later">Not now</string>
     <string name="game_instruction">Tap the yellow dot</string>
     <string name="game_status">%1$d s · score %2$d</string>

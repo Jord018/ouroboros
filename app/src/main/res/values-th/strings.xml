@@ -13,7 +13,7 @@
         <item>งูยังสบายดี</item>
         <item>งูเริ่มล้า</item>
         <item>งูเหนื่อยแล้ว พักสายตาหน่อยไหม</item>
-        <item>งูหมดแรง วันนี้ไถมาเยอะแล้ว</item>
+        <item>งูหมดแรง ไถมาเยอะแล้ว</item>
     </string-array>
     <string name="snake_description">รูปงูที่ระดับ %1$d จาก 4</string>
     <string name="week_title">7 วันล่าสุด (นาที)</string>
@@ -41,6 +41,7 @@
     <string name="game_play">เล่น 30 วินาที</string>
     <string name="invite_title">มาเล่นกันไหม</string>
     <string name="invite_line">เกมโฟกัสแค่ 30 วินาที</string>
+    <string name="leave_app">ออกจากแอป</string>
     <string name="game_later">ไว้ก่อน</string>
     <string name="game_instruction">แตะจุดสีเหลือง</string>
     <string name="game_status">%1$d วินาที · คะแนน %2$d</string>

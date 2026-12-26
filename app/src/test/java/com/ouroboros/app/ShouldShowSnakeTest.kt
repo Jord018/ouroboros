@@ -31,6 +31,7 @@ class ShouldShowSnakeTest {
         assertFalse(shouldShowSnake(29_999, DEMO_THRESHOLD_MINUTES, nowMs = 0, lastShownMs = null))
         assertTrue(shouldShowSnake(30_000, DEMO_THRESHOLD_MINUTES, nowMs = 0, lastShownMs = null))
         assertEquals(1, nudgesDue(15_000, DEMO_THRESHOLD_MINUTES))
+        assertEquals(1, nudgesDue(29_000, DEMO_THRESHOLD_MINUTES))
         assertEquals(1f, fillFraction(30, DEMO_THRESHOLD_MINUTES), 0f)
     }
 
