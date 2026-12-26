@@ -49,4 +49,14 @@ class ShouldShowSnakeTest {
         assertEquals(2, nudgesDue(59 * minute, 60))
         assertEquals(0, nudgesDue(60 * minute, 60))
     }
+
+    @Test
+    fun snakeLeavesWithTheFeedApp() {
+        val feed = "com.instagram.android"
+        val own = "com.ouroboros.app"
+        assertEquals(false, hasLeftFeed(feed, feed, own))
+        assertEquals(false, hasLeftFeed(null, feed, own))
+        assertEquals(false, hasLeftFeed(own, feed, own))
+        assertEquals(true, hasLeftFeed("com.android.launcher", feed, own))
+    }
 }

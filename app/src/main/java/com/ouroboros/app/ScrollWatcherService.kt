@@ -58,6 +58,8 @@ class ScrollWatcherService : AccessibilityService() {
 
     /** A clip that just plays sends no events, so look every second whether the user is still there. */
     private fun countWatching() {
+        // Its "Leave the app" button makes no sense on the home screen or over another app.
+        if (hasLeftFeed(rootInActiveWindow?.packageName?.toString(), feedApp, packageName)) snake.hide()
         if (isWatching()) count(chat = false)
         watchAgainSoon()
     }
@@ -135,6 +137,9 @@ class ScrollWatcherService : AccessibilityService() {
         private const val WATCH_EVERY_MS = 1_000L
     }
 }
+
+/** [front] is null while windows change, and our [own] package when a screen reader is on the snake itself. */
+fun hasLeftFeed(front: String?, feedApp: String, own: String): Boolean = front != null && front != feedApp && front != own
 
 fun isWatcherEnabled(context: Context): Boolean =
     context.getSystemService(AccessibilityManager::class.java)
