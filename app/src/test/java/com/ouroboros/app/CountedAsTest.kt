@@ -17,6 +17,11 @@ class CountedAsTest {
     }
 
     @Test
+    fun aSharedReelIsAlwaysPlay() {
+        assertEquals(Label.FUN, counted(Label.WORK, Source.MODEL, text = "ส่งคลิป Reels ของ cat.daily"))
+    }
+
+    @Test
     fun unsureIsNotCountedAsWork() {
         assertEquals(Label.UNSURE, counted(Label.UNSURE, Source.FALLBACK))
     }

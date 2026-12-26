@@ -38,6 +38,12 @@ private val REEL_SHARE = Regex(
     RegexOption.IGNORE_CASE,
 )
 
+// Instagram's own words for a shared reel, and nothing else on the line. The Thai one was read on the demo phone.
+private val REEL_NOTICE = Regex("""ส่งคลิป Reels ของ [@A-Za-z0-9._]+|sent a reel by [@A-Za-z0-9._]+""", RegexOption.IGNORE_CASE)
+
+/** Written by the app, not by a person, so the model has nothing to judge; it took some of these for work. */
+private fun isReelNotice(text: String): Boolean = REEL_NOTICE.matches(text.trim())
+
 /**
  * May this notification be removed? It does not come back. Only a reel shared in a chat or social app.
  * Anything the model is sure is work, work-related, urgent or from the system stays.
@@ -46,7 +52,8 @@ fun canRemove(
     ai: Result, app: String, names: List<String>, text: String, keywords: String,
     category: String?, flags: Int, fullScreen: Boolean,
 ): Boolean =
-    REEL_SHARE.containsMatchIn(text) && !(ai.source == Source.MODEL && ai.label == Label.WORK) &&
+    REEL_SHARE.containsMatchIn(text) &&
+        (isReelNotice(text) || !(ai.source == Source.MODEL && ai.label == Label.WORK)) &&
         app in CHAT_AND_SOCIAL_APPS && app !in WORK_APPS &&
         !isWorkNotification(app, names.joinToString("\n"), text, keywords) &&
         category !in NEVER_REMOVED_CATEGORIES && flags and NEVER_REMOVED_FLAGS == 0 && !fullScreen
@@ -54,9 +61,14 @@ fun canRemove(
 /**
  * How a notification is counted. The on-device model decides; when it was not confident, the app's own
  * rule (work apps and a few work words) can still claim it as work. What is left stays UNSURE.
+ * A shared reel is always play.
  */
 fun countedAs(ai: Result, app: String, title: String, text: String, keywords: String): Label =
-    if (ai.source == Source.FALLBACK && isWorkNotification(app, title, text, keywords)) Label.WORK else ai.label
+    when {
+        isReelNotice(text) -> Label.FUN
+        ai.source == Source.FALLBACK && isWorkNotification(app, title, text, keywords) -> Label.WORK
+        else -> ai.label
+    }
 
 /** Work when it comes from a work app, or its title or text mentions one of the [keywords]. */
 fun isWorkNotification(app: String, title: String?, text: String?, keywords: String): Boolean {

@@ -33,6 +33,17 @@ class CanRemoveTest {
     }
 
     @Test
+    fun instagramsOwnReelNoticeGoesEvenWhenTheModelSaysWork() {
+        val work = Result(Label.WORK, 0.84, Source.MODEL)
+        assertTrue(can(ai = work, app = "com.instagram.android", text = "ส่งคลิป Reels ของ cat.daily_01"))
+        assertTrue(can(ai = work, app = "com.instagram.android", text = "sent a reel by cat.daily_01"))
+        // Typed by a person: the model's word counts.
+        assertFalse(can(ai = work, text = "ส่ง reel โปรโมทให้ลูกค้าดูหน่อย"))
+        assertFalse(can(ai = work, text = "ส่งคลิป Reels ของ cat.daily ให้ลูกค้าด้วย"))
+        assertFalse(can(ai = work, names = listOf("กลุ่มโปรเจกต์"), text = "ส่งคลิป Reels ของ cat.daily"))
+    }
+
+    @Test
     fun otherMessagesAndSureWorkAreKept() {
         assertFalse(can(text = "เล่นเกมกัน"))
         assertFalse(can(text = "ตัดต่อ reel ให้เสร็จก่อนบ่าย"))

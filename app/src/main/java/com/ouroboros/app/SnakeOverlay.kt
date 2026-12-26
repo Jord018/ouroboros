@@ -335,7 +335,7 @@ private class PeekView(context: Context, private val peek: Peek, private val lin
 
 /** Asks for a break: playing with a ball, or still in the [pose] of the warning before it. */
 private class InviteView(context: Context, private val pose: String?, private val line2: String, onDone: () -> Unit) :
-    SnakeView(context, pose ?: "ball", 1f, 8_000f, onDone) {
+    SnakeView(context, pose ?: "ball", 1f, 15_000f, onDone) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val picture = frame ?: return
