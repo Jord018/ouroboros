@@ -89,19 +89,20 @@ class SnakeOverlay(private val service: AccessibilityService) {
             second -> Peek.TOP
             else -> null
         }
-        val width = service.resources.displayMetrics.widthPixels
+        // The short side, so that a phone held sideways does not get a snake taller than the screen.
+        val side = service.resources.displayMetrics.run { min(widthPixels, heightPixels) }
         val visitor = if (peek == null) CrawlView(service, onDone = ::hide)
         else PeekView(service, peek, service.getString(if (index == 0) R.string.nudge_half else R.string.nudge_almost), onDone = ::hide)
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
-            (width * 0.85f).toInt(),
+            (side * VISIT_HEIGHT).toInt(),
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = peek?.gravity ?: Gravity.BOTTOM
-            y = if (peek == null) width / 6 else 0
+            y = if (peek == null) side / 6 else 0
             // Up to the real edge of the glass, behind the system bars and the camera: the neck is cut off there.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -133,7 +134,8 @@ class SnakeOverlay(private val service: AccessibilityService) {
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_DIM_BEHIND,
         PixelFormat.TRANSLUCENT,
-    ).apply { dimAmount = 0.6f }
+    // Dark enough to read the title over a clip with white captions.
+    ).apply { dimAmount = 0.78f }
 
     /**
      * After the warning (not when it was tapped away): offer a way out. The first one also offers the focus
@@ -143,13 +145,20 @@ class SnakeOverlay(private val service: AccessibilityService) {
         hide()
         val metrics = service.resources.displayMetrics
         val dp = metrics.density
+        // Sideways there is no room for the buttons below the snake, so they go beside it.
+        val sideways = metrics.widthPixels > metrics.heightPixels
         val card = LinearLayout(service).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = if (sideways) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setOnClickListener { hide() }
         }
-        card.addView(InviteView(service, pose, if (pose == null) service.getString(R.string.invite_line) else minutesLine, onDone = ::hide), LinearLayout.LayoutParams.MATCH_PARENT, (metrics.widthPixels * 0.95f).toInt())
-        fun button(text: Int, colour: Int, textColour: Int, edge: Int = colour, onClick: () -> Unit) = card.addView(
+        val buttons = LinearLayout(service).apply { orientation = LinearLayout.VERTICAL }
+        val picture = InviteView(service, pose, if (pose == null) service.getString(R.string.invite_line) else minutesLine, onDone = ::hide)
+        val tall = ((if (sideways) metrics.heightPixels * 0.85f else metrics.widthPixels.toFloat()) * INVITE_HEIGHT).toInt()
+        val wide = if (sideways) 0 else LinearLayout.LayoutParams.MATCH_PARENT
+        card.addView(picture, LinearLayout.LayoutParams(wide, tall, if (sideways) 1f else 0f))
+        card.addView(buttons, LinearLayout.LayoutParams(wide, LinearLayout.LayoutParams.WRAP_CONTENT, if (sideways) 1f else 0f))
+        fun button(text: Int, colour: Int, textColour: Int, edge: Int = colour, onClick: () -> Unit) = buttons.addView(
             Button(service).apply {
                 setText(text)
                 isAllCaps = false
@@ -188,6 +197,10 @@ class SnakeOverlay(private val service: AccessibilityService) {
         visiting = false
     }
 }
+
+// Heights of the windows and pictures as shares of the side that sizes everything in them.
+private const val VISIT_HEIGHT = 0.85f
+private const val INVITE_HEIGHT = 0.95f
 
 // Plain numbers: Color.rgb() here would break the unit tests that run without Android.
 private val PLUM = 0xFF25123F.toInt()
@@ -255,7 +268,9 @@ private abstract class SnakeView(
      * picture is used again for every frame: the wavy rim and the 64 petals are slow to draw. [shown] scales it.
      */
     protected fun drawDisc(canvas: Canvas, cx: Float, cy: Float, radius: Float, shown: Float, alpha: Int, draw: (Canvas) -> Unit) {
-        val picture = disc ?: Bitmap.createBitmap((2 * radius).toInt() + 2, (2 * radius).toInt() + 2, Bitmap.Config.ARGB_8888).also {
+        val size = (2 * radius).toInt() + 2
+        // A new one when the phone has been turned.
+        val picture = disc?.takeIf { it.width == size } ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
             draw(Canvas(it).apply { translate(it.width / 2f, it.height / 2f) })
             disc = it
         }
@@ -356,19 +371,20 @@ private class CrawlView(context: Context, onDone: () -> Unit) : SnakeView(contex
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val picture = frame ?: return
-        val wide = width * 0.62f
+        val side = height / VISIT_HEIGHT
+        val wide = side * 0.62f
         val tall = wide * picture.height / picture.width
-        val stop = width * 0.1f
+        val stop = side * 0.1f
         val x = -wide + (stop + wide) * slowing.getInterpolation((shownMs / 1_800f).coerceAtMost(1f)) +
             (width - stop) * speeding.getInterpolation(((shownMs - 5_400f) / 1_600f).coerceIn(0f, 1f))
         paint.alpha = 255
         canvas.drawBitmap(picture, null, RectF(x, height - tall, x + wide, height.toFloat()), paint)
         if (shownMs < 1_600f || shownMs > 5_400f) return
         val head = x + wide * 0.86f
-        val bottom = height - tall - width * 0.01f
+        val bottom = height - tall - side * 0.01f
         val size = pop(1_600f, 1_950f)
         canvas.scale(size, size, head, bottom)
-        drawBubble(canvas, head, bottom, width * 0.8f, context.getString(R.string.nudge_title), context.getString(R.string.nudge_half), head)
+        drawBubble(canvas, head, bottom, side * 0.8f, context.getString(R.string.nudge_title), context.getString(R.string.nudge_half), head)
     }
 }
 
@@ -390,8 +406,10 @@ private class PeekView(context: Context, private val peek: Peek, private val lin
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val picture = frame ?: return
-        val left = width * peek.left
-        val wide = width * peek.wide
+        // Measured from the right edge, where the neck goes out of the picture.
+        val side = height / VISIT_HEIGHT
+        val left = width - side * (1 - peek.left)
+        val wide = side * peek.wide
         val tall = wide * picture.height / picture.width
         val top = if (peek == Peek.TOP) 0f else height - tall
         paint.alpha = 255
@@ -403,7 +421,7 @@ private class PeekView(context: Context, private val peek: Peek, private val lin
         val bottom = top + tall * peek.bubbleY
         val size = pop(from, from + 350f)
         canvas.scale(size, size, head, bottom)
-        drawBubble(canvas, width * peek.bubbleX, bottom, width * 0.7f, context.getString(peek.title), line2, head)
+        drawBubble(canvas, width - side * (1 - peek.bubbleX), bottom, side * 0.7f, context.getString(peek.title), line2, head)
     }
 }
 
@@ -413,13 +431,14 @@ private class InviteView(context: Context, private val pose: String?, private va
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val cx = width / 2f
-        val radius = width * 0.37f
-        val cy = radius + width * 0.01f
+        val side = height / INVITE_HEIGHT
+        val radius = side * 0.37f
+        val cy = radius + side * 0.01f
         drawBadge(canvas, cx, cy, radius, grey = pose == "4")
-        drawWords(canvas, context.getString(R.string.invite_title), cx, width * 0.85f, 24f, heavy, CREAM, width * 0.86f)
-        drawWords(canvas, line2, cx, width * 0.92f, 16f, Typeface.DEFAULT, CREAM, width * 0.86f)
+        drawWords(canvas, context.getString(R.string.invite_title), cx, side * 0.85f, 24f, heavy, CREAM, side * 0.86f)
+        drawWords(canvas, line2, cx, side * 0.92f, 16f, Typeface.DEFAULT, CREAM, side * 0.86f)
         val picture = frame ?: return
-        val scale = min(width * 0.76f / picture.width, width * 0.56f / picture.height)
+        val scale = min(side * 0.76f / picture.width, side * 0.56f / picture.height)
         val wide = picture.width * scale
         val ground = cy + radius * 0.72f
         paint.alpha = 255
@@ -459,13 +478,15 @@ private class WarningView(
         val progress = shownMs / SHOW_MS
         val cx = width / 2f
         val cy = height / 2f
+        // The words above and the hint below need a third more height than the snake is wide.
+        val side = min(width.toFloat(), height / 1.36f)
         val fade = ((progress - 0.9f) / 0.1f).coerceIn(0f, 1f)
         val alpha = (255 * (1f - fade)).toInt()
         canvas.scale(1f - 0.3f * fade, 1f - 0.3f * fade, cx, cy)
 
         val hint = context.getString(R.string.overlay_close)
         if (pose == null) {
-            val ring = width * 0.38f
+            val ring = side * 0.38f
             drawDisc(canvas, cx, cy, ring, 1f, alpha) {
                 it.scale(ring, ring)
                 paint.color = CREAM
@@ -478,24 +499,24 @@ private class WarningView(
             drawWords(canvas, hint, cx, cy + ring * 0.38f, 14f, Typeface.DEFAULT, MUTED.withAlpha(alpha), ring * 1.1f)
             return
         }
-        val radius = width * 0.42f
+        val radius = side * 0.42f
         val rise = pop(0f, 450f)
         drawBadge(canvas, cx, cy, radius, grey = pose == "4", shown = rise, alpha = alpha)
-        drawWords(canvas, title, cx, cy - radius - width * 0.14f, 28f, heavy, CREAM.withAlpha(alpha), width * 0.9f)
-        drawWords(canvas, line2, cx, cy - radius - width * 0.06f, 17f, Typeface.DEFAULT, CREAM.withAlpha(alpha), width * 0.9f)
+        drawWords(canvas, title, cx, cy - radius - side * 0.14f, 28f, heavy, CREAM.withAlpha(alpha), side * 0.9f)
+        drawWords(canvas, line2, cx, cy - radius - side * 0.06f, 17f, Typeface.DEFAULT, CREAM.withAlpha(alpha), side * 0.9f)
         frame?.let { picture ->
-            val size = min(width * 0.84f / picture.width, width * 0.7f / picture.height) * rise
+            val size = min(side * 0.84f / picture.width, side * 0.7f / picture.height) * rise
             val ground = cy + radius * 0.72f
             paint.alpha = alpha
             canvas.drawBitmap(picture, null, RectF(cx - picture.width * size / 2, ground - picture.height * size, cx + picture.width * size / 2, ground), paint)
         }
         // A solid pill: the app underneath may have text right here.
-        val hintY = cy + radius + width * 0.1f
-        val letters = fit(hint, 14f, Typeface.DEFAULT, width * 0.8f)
+        val hintY = cy + radius + side * 0.1f
+        val letters = fit(hint, 14f, Typeface.DEFAULT, side * 0.8f)
         val half = paint.measureText(hint) / 2 + letters
         paint.color = PLUM.withAlpha(alpha)
         canvas.drawRoundRect(cx - half, hintY - letters * 1.5f, cx + half, hintY + letters * 0.8f, half, half, paint)
-        drawWords(canvas, hint, cx, hintY, 14f, Typeface.DEFAULT, CREAM.withAlpha(alpha), width * 0.8f)
+        drawWords(canvas, hint, cx, hintY, 14f, Typeface.DEFAULT, CREAM.withAlpha(alpha), side * 0.8f)
     }
 
     private fun drawRing(canvas: Canvas, cx: Float, cy: Float, ring: Float, progress: Float, alpha: Int) {
