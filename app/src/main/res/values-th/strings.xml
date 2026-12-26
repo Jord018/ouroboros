@@ -39,8 +39,8 @@
     <string name="game_title">เกมโฟกัส</string>
     <string name="game_best">คะแนนสูงสุดวันนี้: %1$d</string>
     <string name="game_play">เล่น 30 วินาที</string>
-    <string name="invite_title">มาเล่นกันไหม</string>
-    <string name="invite_line">เกมโฟกัสแค่ 30 วินาที</string>
+    <string name="invite_title">พักกันไหม</string>
+    <string name="invite_line">ออกไปพัก หรือเล่นเกม</string>
     <string name="leave_app">ออกจากแอป</string>
     <string name="game_later">ไว้ก่อน</string>
     <string name="game_instruction">แตะจุดสีเหลือง</string>

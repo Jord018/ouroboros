@@ -117,7 +117,7 @@ class SnakeOverlay(private val service: AccessibilityService) {
         if (view != null) return
         val (pose, title) = WARNINGS[warning.coerceAtMost(WARNINGS.lastIndex)]
         val line2 = if (pose == null) service.getString(R.string.overlay_line2) else service.getString(R.string.overlay_minutes, minutes)
-        val snake = WarningView(service, pose, service.getString(title), line2, onDone = ::invite)
+        val snake = WarningView(service, pose, service.getString(title), line2, onDone = { invite(pose, line2) })
         snake.setOnClickListener { hide() }
         snake.contentDescription = service.getString(R.string.overlay_description)
         windows.addView(snake, dimmedParams())
@@ -133,8 +133,11 @@ class SnakeOverlay(private val service: AccessibilityService) {
         PixelFormat.TRANSLUCENT,
     ).apply { dimAmount = 0.6f }
 
-    /** After the warning (not when it was tapped away): offer a way out, or the focus game. Ignored invitations leave on their own. */
-    private fun invite() {
+    /**
+     * After the warning (not when it was tapped away): offer a way out. The first one also offers the focus
+     * game; later ones ([pose] set) keep the tired snake that just warned. Ignored cards leave on their own.
+     */
+    private fun invite(pose: String?, minutesLine: String) {
         hide()
         val metrics = service.resources.displayMetrics
         val dp = metrics.density
@@ -143,7 +146,7 @@ class SnakeOverlay(private val service: AccessibilityService) {
             gravity = Gravity.CENTER
             setOnClickListener { hide() }
         }
-        card.addView(InviteView(service, onDone = ::hide), LinearLayout.LayoutParams.MATCH_PARENT, (metrics.widthPixels * 0.95f).toInt())
+        card.addView(InviteView(service, pose, if (pose == null) service.getString(R.string.invite_line) else minutesLine, onDone = ::hide), LinearLayout.LayoutParams.MATCH_PARENT, (metrics.widthPixels * 0.95f).toInt())
         fun button(text: Int, colour: Int, textColour: Int, onClick: () -> Unit) = card.addView(
             Button(service).apply {
                 setText(text)
@@ -166,7 +169,7 @@ class SnakeOverlay(private val service: AccessibilityService) {
             hide()
             service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
         }
-        button(R.string.game_play, dark, Color.WHITE) {
+        if (pose == null) button(R.string.game_play, dark, Color.WHITE) {
             hide()
             service.startActivity(Intent(service, GameActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
@@ -330,18 +333,22 @@ private class PeekView(context: Context, private val peek: Peek, private val lin
     }
 }
 
-/** Plays with a ball and asks the user to join in. */
-private class InviteView(context: Context, onDone: () -> Unit) : SnakeView(context, "ball", 1f, 8_000f, onDone) {
+/** Asks for a break: playing with a ball, or still in the [pose] of the warning before it. */
+private class InviteView(context: Context, private val pose: String?, private val line2: String, onDone: () -> Unit) :
+    SnakeView(context, pose ?: "ball", 1f, 8_000f, onDone) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val picture = frame ?: return
         val cx = width / 2f
-        val wide = width * 0.8f
-        val tall = wide * picture.height / picture.width
+        val scale = min(width * 0.8f / picture.width, width * 0.66f / picture.height)
+        val wide = picture.width * scale
+        val tall = picture.height * scale
         paint.alpha = 255
         canvas.drawBitmap(picture, null, RectF(cx - wide / 2, height - tall, cx + wide / 2, height.toFloat()), paint)
-        val head = cx - wide * 0.35f
-        drawBubble(canvas, head, height - tall * 0.86f, width * 0.6f, context.getString(R.string.invite_title), context.getString(R.string.invite_line), head, 255)
+        // The ball player's head is at its left; the other poses have theirs near the top middle.
+        val head = if (pose == null) cx - wide * 0.35f else cx
+        val bottom = if (pose == null) height - tall * 0.86f else height - tall - width * 0.02f
+        drawBubble(canvas, head, bottom, width * 0.6f, context.getString(R.string.invite_title), line2, head, 255)
     }
 }
 
