@@ -6,8 +6,9 @@
     <string name="permission_local">ข้อมูลอยู่ในเครื่องนี้ ไม่มีอะไรออกไปนอกจากที่คุณเลือกแชร์หรือส่งออกเอง</string>
     <string name="permission_button">เปิดการตั้งค่าการเข้าถึง</string>
     <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนเข้าตามปกติ เว้นแต่คุณเปิดลบแจ้งเตือน reel</string>
-    <string name="demo_mode">โหมดเดโม (งูออกหลังไถ 30 วินาที)</string>
-    <string name="doom_level">Doom Level %1$d</string>
+    <string name="demo_mode">โหมดเดโม</string>
+    <string name="demo_mode_hint">งูออกหลังไถ 30 วินาที</string>
+    <string name="day_and_level">%1$s · Doom Level %2$d</string>
     <string-array name="doom_moods">
         <item>งูตัวยาว สดชื่นดี</item>
         <item>งูยังสบายดี</item>
@@ -17,7 +18,14 @@
     </string-array>
     <string name="snake_description">รูปงูที่ระดับ %1$d จาก 4</string>
     <string name="week_title">7 วันล่าสุด (นาที)</string>
-    <string name="threshold_title">ให้งูออกมาเมื่อไถต่อเนื่อง</string>
+    <string name="preview_hint">ตัวอย่าง · แตะงูเพื่อดูระดับถัดไป</string>
+    <string name="preview_minutes">นาทีที่ไถ</string>
+    <string name="preview_seconds">วินาทีที่ไถ</string>
+    <string name="touch_snake">แตะงู</string>
+    <string name="week_summary">เฉลี่ยวันละ %1$d นาที · เส้นแดงคือเกณฑ์ %2$d นาที\nแตะวันเพื่อดูงูของวันนั้น</string>
+    <string name="from_minutes">%1$d นาที</string>
+    <string name="from_seconds">%1$d วิ</string>
+    <string name="threshold_title">ให้งูออกมาเมื่อไถต่อเนื่อง (นาที)</string>
     <string name="minutes_short">%1$d นาที</string>
     <string name="today">วันนี้</string>
     <string name="permission_blocked_help">ถ้าเปิดไม่ได้: ไปที่ ตั้งค่า &gt; แอป &gt; Ouroboros &gt; เมนู ⋮ &gt; อนุญาตการตั้งค่าที่ถูกจำกัด</string>
@@ -52,7 +60,9 @@
     <string name="game_again">เล่นอีกครั้ง</string>
     <string name="game_close">ปิด</string>
     <string name="notif_title">แจ้งเตือนงาน</string>
-    <string name="notif_counts">วันนี้: งาน %1$d · เล่น %2$d · ไม่แน่ใจ %3$d</string>
+    <string name="notif_work">งาน</string>
+    <string name="notif_play">เล่น</string>
+    <string name="notif_unsure">ไม่แน่ใจ</string>
     <string name="notif_explain">ไม่บังคับ AI ที่รันในเครื่องนี้แยกแจ้งเตือนจากแอปแชต โซเชียล และแอปงาน เป็นงานหรือเล่น ไม่เก็บหรือส่งหัวเรื่องและข้อความไปไหน และลบแจ้งเตือน reel เมื่อคุณเปิดเองเท่านั้น</string>
     <string name="notif_allow">อนุญาตให้ดูแจ้งเตือน</string>
     <string name="export_csv">ส่งออกข้อมูลเป็น CSV</string>
@@ -74,7 +84,7 @@
     <string name="share_minutes_line">7 วันล่าสุดฉันไถฟีด %1$d นาที</string>
     <string name="share_apps_line">แอป: %1$s</string>
     <string name="share_focus_line">คะแนนโฟกัสสูงสุดใน 7 วัน: %1$d</string>
-    <string name="share_nothing">ยังไม่มีอะไรถูกแชร์จนกว่าคุณจะติ๊ก</string>
+    <string name="share_nothing">ยังไม่มีอะไรถูกแชร์จนกว่าคุณจะเลือก</string>
     <string name="share_button">แชร์</string>
     <string name="delete_data">ลบข้อมูลของฉัน</string>
     <string name="delete_title">ลบข้อมูลของคุณ?</string>
@@ -86,7 +96,8 @@
     <string name="tab_focus">โฟกัส</string>
     <string name="tab_settings">ตั้งค่า</string>
     <string name="today_date">วันนี้ %1$s</string>
-    <string name="percent_of_limit">นาที · %1$d%% ของเกณฑ์</string>
-    <string name="over_limit">นาที · เกินเกณฑ์แล้ว</string>
-    <string name="take_break">พัก 30 วินาที</string>
+    <string name="back_to_today">กลับไปวันนี้</string>
+    <string name="percent_of_limit">นาทีที่ไถ · %1$d%% ของเกณฑ์</string>
+    <string name="over_limit">นาทีที่ไถ · เกินเกณฑ์แล้ว</string>
+    <string name="take_break">เล่นเกมพัก 30 วินาที</string>
 </resources>

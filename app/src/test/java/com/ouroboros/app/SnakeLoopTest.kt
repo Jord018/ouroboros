@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,7 +16,7 @@ class SnakeLoopTest {
     @Test
     fun everyLoopHasFramesOfOneSize() {
         val assets = ApplicationProvider.getApplicationContext<Context>().assets
-        for (name in LevelFill.indices.map { "$it" } + listOf("ball", "heart", "lock", "startled") + Peek.entries.map { it.loop }) {
+        for (name in LevelFill.indices.flatMap { level -> (0L..3L).map { snakePose(level, LocalDate.ofEpochDay(it)) } } + listOf("ball", "heart", "lock", "startled") + Peek.entries.map { it.loop }) {
             val files = assets.list("snake/$name").orEmpty()
             assertTrue(name, files.size > 24)
             Peek.entries.find { it.loop == name }?.let { assertEquals(name, it.frames, files.size) }

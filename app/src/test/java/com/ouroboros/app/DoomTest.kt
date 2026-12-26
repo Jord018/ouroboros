@@ -32,4 +32,20 @@ class DoomTest {
         assertEquals(today, week.last().first)
         assertEquals(listOf(10, 0, 0, 0, 0, 0, 90), week.map { it.second })
     }
+
+    @Test
+    fun levelStartIsWhereTheLevelBegins() {
+        for (minutes in listOf(30, 60, 90, 120)) for (level in 1..4) {
+            val start = levelStart(level, minutes * 60)
+            assertEquals(level, doomLevel(start, minutes))
+            assertEquals(level - 1, doomLevel(start - 1, minutes))
+        }
+    }
+
+    @Test
+    fun averageLeavesOutDaysBeforeTheFirstScroll() {
+        val day = LocalDate.of(2026, 12, 26)
+        assertEquals(150, dailyAverage(listOf(0, 0, 0, 0, 0, 180, 120).map { day to it }))
+        assertEquals(0, dailyAverage(List(7) { day to 0 }))
+    }
 }

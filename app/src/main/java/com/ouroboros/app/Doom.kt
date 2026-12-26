@@ -2,11 +2,21 @@ package com.ouroboros.app
 
 import java.time.LocalDate
 
-/** 0 (fresh) to 4 (worn out): today's scrolling as a share of the threshold: 25, 50, 100, 150 %. */
+/** Where each level starts, in percent of the threshold. */
+private val LevelPercent = listOf(0, 25, 50, 100, 150)
+
+/** 0 (fresh) to 4 (worn out): today's scrolling as a share of the threshold. */
 fun doomLevel(todaySeconds: Int, thresholdMinutes: Int): Int {
     val percent = todaySeconds * 100L / thresholdSeconds(thresholdMinutes)
-    return listOf(25, 50, 100, 150).count { percent >= it }
+    return LevelPercent.count { percent >= it } - 1
 }
+
+/** The first second of scrolling that counts as [level]. */
+fun levelStart(level: Int, limitSeconds: Int): Int = (LevelPercent[level] * limitSeconds + 99) / 100
+
+/** Seconds a day, from the first day with any scrolling, so days before the install do not count. */
+fun dailyAverage(week: List<Pair<LocalDate, Int>>): Int =
+    week.map { it.second }.dropWhile { it == 0 }.ifEmpty { listOf(0) }.average().toInt()
 
 /** Demo mode's short limit is for today only; with it, every earlier day would look worn out. */
 fun limitForDay(thresholdMinutes: Int, isToday: Boolean): Int =

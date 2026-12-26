@@ -2,6 +2,7 @@ package com.ouroboros.app
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -20,9 +22,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +55,14 @@ fun GameSection(today: LocalDate, running: () -> Boolean) {
 }
 
 @Composable
+private fun CountTile(count: Int, label: Int, color: Color, modifier: Modifier) {
+    Column(modifier.background(color, RoundedCornerShape(16.dp)).padding(12.dp).semantics(mergeDescendants = true) {}) {
+        Text("$count", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
 fun NotificationSection(today: LocalDate) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -64,7 +77,12 @@ fun NotificationSection(today: LocalDate) {
     Section {
         Text(stringResource(R.string.notif_title), style = MaterialTheme.typography.titleMedium)
         if (access) {
-            Text(stringResource(R.string.notif_counts, counts[Label.WORK] ?: 0, counts[Label.FUN] ?: 0, counts[Label.UNSURE] ?: 0))
+            Text(stringResource(R.string.today), style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CountTile(counts[Label.WORK] ?: 0, R.string.notif_work, LevelFill[1], Modifier.weight(1f))
+                CountTile(counts[Label.FUN] ?: 0, R.string.notif_play, LevelFill[0], Modifier.weight(1f))
+                CountTile(counts[Label.UNSURE] ?: 0, R.string.notif_unsure, LevelFill[4], Modifier.weight(1f))
+            }
             Row(
                 Modifier
                     .fillMaxWidth()

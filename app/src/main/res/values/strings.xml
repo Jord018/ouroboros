@@ -7,8 +7,9 @@
     <string name="permission_local">Your data stays on this phone. Nothing leaves unless you share or export it yourself.</string>
     <string name="permission_button">Open accessibility settings</string>
     <string name="ready_body">Open a feed app and scroll as usual. Notifications arrive normally unless you turn on removing reel notifications.</string>
-    <string name="demo_mode">Demo mode (snake after 30 sec)</string>
-    <string name="doom_level">Doom Level %1$d</string>
+    <string name="demo_mode">Demo mode</string>
+    <string name="demo_mode_hint">Snake after 30 sec</string>
+    <string name="day_and_level">%1$s · Doom Level %2$d</string>
     <string-array name="doom_moods">
         <item>Long and fresh</item>
         <item>Still doing fine</item>
@@ -18,7 +19,14 @@
     </string-array>
     <string name="snake_description">Snake at level %1$d of 4</string>
     <string name="week_title">Last 7 days (minutes)</string>
-    <string name="threshold_title">Show the snake after scrolling non-stop for</string>
+    <string name="preview_hint">Preview · tap the snake for the next level</string>
+    <string name="preview_minutes">min scrolled</string>
+    <string name="preview_seconds">sec scrolled</string>
+    <string name="touch_snake">Touch the snake</string>
+    <string name="week_summary">Average %1$d min a day · red line: your %2$d min limit\nTap a day to see its snake.</string>
+    <string name="from_minutes">%1$d min</string>
+    <string name="from_seconds">%1$d sec</string>
+    <string name="threshold_title">Show the snake after scrolling non-stop for (minutes)</string>
     <string name="minutes_short">%1$d min</string>
     <string name="today">Today</string>
     <string name="permission_blocked_help">Can\'t turn it on? Go to Settings &gt; Apps &gt; Ouroboros &gt; ⋮ menu &gt; Allow restricted settings</string>
@@ -53,7 +61,9 @@
     <string name="game_again">Play again</string>
     <string name="game_close">Close</string>
     <string name="notif_title">Work notifications</string>
-    <string name="notif_counts">Today: %1$d work · %2$d play · %3$d unsure</string>
+    <string name="notif_work">Work</string>
+    <string name="notif_play">Play</string>
+    <string name="notif_unsure">Unsure</string>
     <string name="notif_explain">Optional. An AI running on this phone sorts chat, social and work app notifications into work and play. Titles and text are never saved or sent anywhere. Reel notifications are removed only if you switch that on.</string>
     <string name="notif_allow">Allow notification access</string>
     <string name="export_csv">Export data as CSV</string>
@@ -64,7 +74,7 @@
     <string name="hide_reels_note">Removed notifications do not come back; the reel is still in your chat. It may ring once first, and older messages grouped in the same notification go with it.</string>
     <string name="focus_week_title">Focus score, last 7 days</string>
     <string name="share_title">Share, your way</string>
-    <string name="share_change">Change from last week</string>
+    <string name="share_change">Weekly change</string>
     <string name="share_minutes">Minutes scrolled</string>
     <string name="share_apps">App names</string>
     <string name="share_focus">Best focus score</string>
@@ -75,7 +85,7 @@
     <string name="share_minutes_line">I scrolled %1$d min in the last 7 days.</string>
     <string name="share_apps_line">Apps: %1$s</string>
     <string name="share_focus_line">Best focus score in the last 7 days: %1$d</string>
-    <string name="share_nothing">Nothing is shared until you tick it.</string>
+    <string name="share_nothing">Nothing is shared until you pick it.</string>
     <string name="share_button">Share</string>
     <string name="delete_data">Delete my data</string>
     <string name="delete_title">Delete your data?</string>
@@ -87,7 +97,8 @@
     <string name="tab_focus">Focus</string>
     <string name="tab_settings">Settings</string>
     <string name="today_date">Today, %1$s</string>
-    <string name="percent_of_limit">min · %1$d%% of your limit</string>
-    <string name="over_limit">min · over your limit</string>
-    <string name="take_break">Take a 30-second break</string>
+    <string name="back_to_today">Back to today</string>
+    <string name="percent_of_limit">min scrolled · %1$d%% of your limit</string>
+    <string name="over_limit">min scrolled · over your limit</string>
+    <string name="take_break">Play a 30-second break</string>
 </resources>

@@ -4,13 +4,12 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,11 +19,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import kotlin.math.abs
@@ -77,22 +74,23 @@ fun ShareSection(rows: List<ScrollMinute>, scores: List<Pair<LocalDate, Int>>, t
 
     Section {
         Text(stringResource(R.string.share_title), style = MaterialTheme.typography.titleMedium)
-        Tick(R.string.share_change, shareChange && change != null, change != null) { shareChange = it }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pick(R.string.share_minutes, shareMinutes) { shareMinutes = it }
+            Pick(R.string.share_apps, shareApps && apps.isNotEmpty(), apps.isNotEmpty()) { shareApps = it }
+            Pick(R.string.share_focus, shareFocus) { shareFocus = it }
+            Pick(R.string.share_change, shareChange && change != null, change != null) { shareChange = it }
+        }
         if (change == null) Text(stringResource(R.string.share_no_change), style = MaterialTheme.typography.bodySmall)
-        Tick(R.string.share_minutes, shareMinutes) { shareMinutes = it }
-        Tick(R.string.share_apps, shareApps && apps.isNotEmpty(), apps.isNotEmpty()) { shareApps = it }
-        Tick(R.string.share_focus, shareFocus) { shareFocus = it }
         Text(
             if (lines.isEmpty()) stringResource(R.string.share_nothing) else lines.joinToString("\n"),
             style = MaterialTheme.typography.bodyMedium,
         )
-        Button(
+        if (lines.isNotEmpty()) Button(
             onClick = {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, lines.joinToString("\n") + "\n— Ouroboros")
                 context.startActivity(Intent.createChooser(send, null))
             },
-            enabled = lines.isNotEmpty(),
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.share_button)) }
     }
@@ -115,18 +113,8 @@ fun ExportButton(today: LocalDate) {
 }
 
 @Composable
-private fun Tick(label: Int, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
-        Text(stringResource(label), Modifier.padding(start = 12.dp))
-    }
-}
+private fun Pick(label: Int, picked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) =
+    FilterChip(picked, onClick = { onChange(!picked) }, label = { Text(stringResource(label)) }, enabled = enabled)
 
 /** Erases the history this app recorded, after asking. Settings and permissions stay. */
 @Composable
