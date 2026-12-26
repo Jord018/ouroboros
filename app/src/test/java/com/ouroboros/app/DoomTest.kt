@@ -19,6 +19,14 @@ class DoomTest {
     }
 
     @Test
+    fun sampleDaysShowEveryLevelAndLeaveTodayAlone() {
+        val today = LocalDate.parse("2026-12-26")
+        val week = withSampleDays(lastSevenDays(listOf(ScrollMinute("2026-12-26", "ig", 7)), today))
+        assertEquals(setOf(0, 1, 2, 3, 4), week.dropLast(1).map { doomLevel(it.second, DEFAULT_THRESHOLD_MINUTES) }.toSet())
+        assertEquals(today to 7, week.last())
+    }
+
+    @Test
     fun weekHasSevenDaysWithAppsAddedUpAndGapsAsZero() {
         val today = LocalDate.parse("2026-12-26")
         val rows = listOf(

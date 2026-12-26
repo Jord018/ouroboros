@@ -42,7 +42,7 @@ class SeenMessages {
 
 /**
  * Optional, off until the user grants notification access. Reads, counts and, only when the user
- * switches it on, removes reel notifications. Never logs or stores a title or text.
+ * switches it on, removes play notifications. Never logs or stores a title or text.
  */
 class NotificationCounter : NotificationListenerService() {
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -51,12 +51,15 @@ class NotificationCounter : NotificationListenerService() {
 
     @Volatile private var hide = false
 
+    /** Notifications showing something that must stay. A chat keeps one for all its messages, so play that follows work stays too. */
+    private val kept = mutableSetOf<String>()
+
 
     override fun onListenerConnected() {
         watching?.cancel()
-        watching = io.launch {
-            launch { hideReels(this@NotificationCounter).collect { hide = it } }
-        }
+        watching = io.launch { hidePlay(this@NotificationCounter).collect { hide = it } }
+        // Already there before we listened: nobody judged these.
+        activeNotifications?.forEach { kept += it.key }
     }
 
     override fun onDestroy() {
@@ -73,13 +76,11 @@ class NotificationCounter : NotificationListenerService() {
         val (title, text) = NotificationAi.readText(extras) ?: return
         val names = listOfNotNull(title, extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
         // Before the repost check: a reel posted again must go again.
-        if (hide && canRemove(
-                ai, sbn.packageName, names, text, DEFAULT_WORK_KEYWORDS,
-                notification.category, notification.flags, notification.fullScreenIntent != null,
-            )
-        ) {
-            cancelNotification(sbn.key)
-        }
+        val removable = canRemove(
+            ai, sbn.packageName, names, text, DEFAULT_WORK_KEYWORDS,
+            notification.category, notification.flags, notification.fullScreenIntent != null,
+        )
+        if (!removable) kept += sbn.key else if (hide && sbn.key !in kept) cancelNotification(sbn.key)
         if (!seen.isNew(sbn.key, extras, notification.`when`)) return
         io.launch {
             val label = countedAs(ai, sbn.packageName, title, text, DEFAULT_WORK_KEYWORDS)
@@ -88,6 +89,7 @@ class NotificationCounter : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap?, reason: Int) {
+        kept -= sbn.key
         // Our own removal is not the user clearing it: a repost of that message is not a new one.
         if (reason != REASON_LISTENER_CANCEL) seen.forget(sbn.key)
     }

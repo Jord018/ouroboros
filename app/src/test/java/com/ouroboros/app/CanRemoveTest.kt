@@ -44,10 +44,19 @@ class CanRemoveTest {
     }
 
     @Test
+    fun onlyPlayTheModelIsVerySureOfIsRemoved() {
+        assertTrue(can(text = "เล่นเกมกัน"))
+        assertFalse(can(ai = Result(Label.FUN, 0.1, Source.MODEL), text = "เล่นเกมกัน"))
+        assertFalse(can(ai = Result(Label.FUN, 0.01, Source.FALLBACK), text = "เล่นเกมกัน"))
+        assertFalse(can(text = "boss เล่นเกมกัน"))
+        assertFalse(can(app = "com.Slack", text = "เล่นเกมกัน"))
+    }
+
+    @Test
     fun otherMessagesAndSureWorkAreKept() {
-        assertFalse(can(text = "เล่นเกมกัน"))
-        assertFalse(can(text = "ตัดต่อ reel ให้เสร็จก่อนบ่าย"))
-        assertFalse(can(text = "https://www.instagram.com/p/abc123/"))
+        val unsure = Result(Label.UNSURE, 0.5, Source.FALLBACK)
+        assertFalse(can(ai = unsure, text = "ตัดต่อ reel ให้เสร็จก่อนบ่าย"))
+        assertFalse(can(ai = unsure, text = "https://www.instagram.com/p/abc123/"))
         assertFalse(can(ai = Result(Label.WORK, 0.99, Source.MODEL)))
     }
 

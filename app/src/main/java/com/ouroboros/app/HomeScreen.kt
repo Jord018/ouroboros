@@ -148,8 +148,8 @@ fun HomeScreen() {
     val scores by remember(today) { bestScores(context, lastSevenDays(emptyList(), today).map { it.first }) }
         .collectAsStateWithLifecycle(emptyList())
 
-    val week = lastSevenDays(rows, today)
     val demo = threshold == DEMO_THRESHOLD_MINUTES
+    val week = lastSevenDays(rows, today).let { if (demo) withSampleDays(it) else it }
 
     val pager = rememberPagerState { TABS.size }
     fun open(tab: Int) {
@@ -272,7 +272,11 @@ fun HomeScreen() {
                                         preview != null -> stringResource(R.string.preview_hint)
                                         else -> stringResource(
                                             R.string.day_and_level,
-                                            if (day == today) stringResource(R.string.today_date, date) else date,
+                                            when {
+                                                day == today -> stringResource(R.string.today_date, date)
+                                                demo -> stringResource(R.string.sample_data)
+                                                else -> date
+                                            },
                                             dayLevel,
                                         )
                                     },
@@ -359,7 +363,8 @@ fun HomeScreen() {
                                         onPick = ::pick,
                                     )
                                     Text(
-                                        stringResource(R.string.week_summary, dailyAverage(week) / 60, limit),
+                                        stringResource(R.string.week_summary, dailyAverage(week) / 60, limit) +
+                                            if (demo) "\n" + stringResource(R.string.sample_days) else "",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = Muted,
                                     )

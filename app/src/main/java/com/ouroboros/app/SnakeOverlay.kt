@@ -15,6 +15,8 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.ShapeDrawable
+import android.graphics.drawable.shapes.RectShape
 import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
@@ -27,6 +29,7 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.LinearLayout
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import kotlin.math.PI
 import kotlin.math.cos
@@ -77,6 +80,9 @@ class SnakeOverlay(private val service: AccessibilityService) {
     private var view: View? = null
     private var visiting = false
 
+    /** Set before [show] or [nudge]: which snake comes. */
+    var skin = Skin.RAINBOW
+
     // How often each nudge has come, so that two animations take turns.
     private val visits = IntArray(NUDGE_AT.size)
 
@@ -91,8 +97,8 @@ class SnakeOverlay(private val service: AccessibilityService) {
         }
         // The short side, so that a phone held sideways does not get a snake taller than the screen.
         val side = service.resources.displayMetrics.run { min(widthPixels, heightPixels) }
-        val visitor = if (peek == null) CrawlView(service, onDone = ::hide)
-        else PeekView(service, peek, service.getString(if (index == 0) R.string.nudge_half else R.string.nudge_almost), onDone = ::hide)
+        val visitor = if (peek == null) CrawlView(service, skin, onDone = ::hide)
+        else PeekView(service, skin, peek, service.getString(if (index == 0) R.string.nudge_half else R.string.nudge_almost), onDone = ::hide)
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             (side * VISIT_HEIGHT).toInt(),
@@ -103,11 +109,7 @@ class SnakeOverlay(private val service: AccessibilityService) {
         ).apply {
             gravity = peek?.gravity ?: Gravity.BOTTOM
             y = if (peek == null) side / 6 else 0
-            // Up to the real edge of the glass, behind the system bars and the camera: the neck is cut off there.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = 0
+            toTheEdges() // the neck is cut off there
         }
         windows.addView(visitor, params)
         view = visitor
@@ -120,9 +122,10 @@ class SnakeOverlay(private val service: AccessibilityService) {
         if (view != null) return
         val (pose, title) = WARNINGS[warning.coerceAtMost(WARNINGS.lastIndex)]
         val line2 = if (pose == null) service.getString(R.string.overlay_line2) else service.getString(R.string.overlay_minutes, minutes)
-        val snake = WarningView(service, pose, service.getString(title), line2, onDone = { invite(pose, line2) })
+        val snake = WarningView(service, skin, pose, service.getString(title), line2, onDone = { invite(pose, line2) })
         snake.setOnClickListener { hide() }
         snake.contentDescription = service.getString(R.string.overlay_description)
+        snake.background = scrim()
         windows.addView(snake, dimmedParams())
         view = snake
     }
@@ -132,10 +135,34 @@ class SnakeOverlay(private val service: AccessibilityService) {
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
         PixelFormat.TRANSLUCENT,
-    // Dark enough to read the title over a clip with white captions.
-    ).apply { dimAmount = 0.78f }
+    ).apply {
+        toTheEdges()
+        windowAnimations = android.R.style.Animation_Toast // a plain fade
+    }
+
+    /** Up to the real edge of the glass, behind the system bars and the camera. */
+    private fun WindowManager.LayoutParams.toTheEdges() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = 0
+    }
+
+    /**
+     * Dark enough to read the title over a clip with white captions, but light at the top: this window lies over
+     * the notifications that pop up there, and a message must stay readable. The system's own dimming cannot do that.
+     */
+    private fun scrim() = ShapeDrawable(RectShape()).apply {
+        shaderFactory = object : ShapeDrawable.ShaderFactory() {
+            override fun resize(width: Int, height: Int) = LinearGradient(
+                0f, 0f, 0f, height.toFloat(),
+                intArrayOf(0x33000000, 0x33000000, 0xC7000000.toInt()), floatArrayOf(0f, 0.28f, 0.42f), Shader.TileMode.CLAMP,
+            )
+        }
+    }
 
     /**
      * After the warning (not when it was tapped away): offer a way out. The first one also offers the focus
@@ -151,9 +178,15 @@ class SnakeOverlay(private val service: AccessibilityService) {
             orientation = if (sideways) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setOnClickListener { hide() }
+            // The window goes under the system bars, the buttons must not.
+            setOnApplyWindowInsetsListener { v, bars ->
+                @Suppress("DEPRECATION")
+                v.setPadding(bars.systemWindowInsetLeft, 0, bars.systemWindowInsetRight, bars.systemWindowInsetBottom)
+                bars
+            }
         }
         val buttons = LinearLayout(service).apply { orientation = LinearLayout.VERTICAL }
-        val picture = InviteView(service, pose, if (pose == null) service.getString(R.string.invite_line) else minutesLine, onDone = ::hide)
+        val picture = InviteView(service, skin, pose, if (pose == null) service.getString(R.string.invite_line) else minutesLine, onDone = ::hide)
         val tall = ((if (sideways) metrics.heightPixels * 0.85f else metrics.widthPixels.toFloat()) * INVITE_HEIGHT).toInt()
         val wide = if (sideways) 0 else LinearLayout.LayoutParams.MATCH_PARENT
         card.addView(picture, LinearLayout.LayoutParams(wide, tall, if (sideways) 1f else 0f))
@@ -187,6 +220,7 @@ class SnakeOverlay(private val service: AccessibilityService) {
             service.startActivity(Intent(service, GameActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         button(R.string.game_later, PLUM, Color.WHITE, edge = Color.argb(140, 255, 244, 222)) { hide() }
+        card.background = scrim()
         windows.addView(card, dimmedParams())
         view = card
     }
@@ -207,14 +241,30 @@ private val PLUM = 0xFF25123F.toInt()
 private val CREAM = 0xFFFFF4DE.toInt()
 private val PINK = 0xFFD81E6B.toInt()
 private val MUTED = 0xFF6B5D7E.toInt()
-private val RAINBOW = intArrayOf(0xFFFFC83D.toInt(), 0xFFF35266.toInt(), 0xFFAB2DB7.toInt(), 0xFF5049DE.toInt())
 private val ASHES = intArrayOf(0xFF8C84AA.toInt(), 0xFF6E6591.toInt(), 0xFF585082.toInt(), 0xFF3E3769.toInt())
+
+/**
+ * The snake dresses for the app it comes to. [folder] is where its loops are in assets/snake, [strip] is the straight
+ * snake for the ring, [rim] the colours around badges and bubbles, from its head to its tail.
+ */
+enum class Skin(val folder: String, @DrawableRes val strip: Int, val rim: IntArray) {
+    RAINBOW("", R.drawable.snake_strip, intArrayOf(0xFFFFC83D.toInt(), 0xFFF35266.toInt(), 0xFFAB2DB7.toInt(), 0xFF5049DE.toInt())),
+    FACEBOOK("fb/", R.drawable.snake_strip_fb, intArrayOf(0xFF7CC0FF.toInt(), 0xFF2F80F5.toInt(), 0xFF1D3F9C.toInt())),
+    TIKTOK("tt/", R.drawable.snake_strip_tt, intArrayOf(0xFF7DEBEF.toInt(), 0xFF45464F.toInt(), 0xFFF5304F.toInt())),
+}
+
+fun skinFor(app: String) = when (app) {
+    "com.facebook.katana" -> Skin.FACEBOOK
+    "com.zhiliaoapp.musically", "com.ss.android.ugc.trill" -> Skin.TIKTOK
+    else -> Skin.RAINBOW
+}
 
 private fun Int.withAlpha(alpha: Int) = Color.argb(alpha, Color.red(this), Color.green(this), Color.blue(this))
 
-/** A view that plays assets/snake/[loop], if any, draws itself for [showMs] and then calls [onDone]. */
+/** A view that plays [loop] in the colours of [skin], if any, draws itself for [showMs] and then calls [onDone]. */
 private abstract class SnakeView(
     context: Context,
+    protected val skin: Skin,
     private val loop: String?,
     private val speed: Float,
     private val showMs: Float,
@@ -231,7 +281,7 @@ private abstract class SnakeView(
         startedMs = SystemClock.uptimeMillis()
         if (loop == null) return
         scope.launch {
-            val frames = withContext(Dispatchers.IO) { SnakeFrames(context.assets, loop) }
+            val frames = withContext(Dispatchers.IO) { SnakeFrames(context.assets, skin.folder + loop) }
             while (true) {
                 val index = (shownMs * speed * FRAMES_PER_SECOND / 1000).toInt() % frames.count
                 frame = withContext(Dispatchers.Default) { frames.decode(index) }
@@ -323,7 +373,7 @@ private abstract class SnakeView(
         drawDisc(canvas, cx, cy, radius, shown, alpha) { disc ->
             val corner = 0.7f * radius
             paint.color = Color.BLACK
-            paint.shader = LinearGradient(-corner, -corner, corner, corner, if (grey) ASHES else RAINBOW, null, Shader.TileMode.CLAMP)
+            paint.shader = LinearGradient(-corner, -corner, corner, corner, if (grey) ASHES else skin.rim, null, Shader.TileMode.CLAMP)
             disc.drawPath(scallops(radius), paint)
             paint.shader = null
             disc.scale(radius, radius)
@@ -344,7 +394,7 @@ private abstract class SnakeView(
         val base = bottom - 18 * dp
         val top = base - (large + small) * 1.35f - 22 * dp
         paint.color = Color.BLACK
-        paint.shader = LinearGradient(middle - half, top, middle + half, base, RAINBOW, null, Shader.TileMode.CLAMP)
+        paint.shader = LinearGradient(middle - half, top, middle + half, base, skin.rim, null, Shader.TileMode.CLAMP)
         canvas.drawRoundRect(middle - half, top, middle + half, base, 22 * dp, 22 * dp, paint)
         paint.shader = null
         paint.color = Color.rgb(255, 251, 243)
@@ -364,7 +414,7 @@ private abstract class SnakeView(
 }
 
 /** Crawls in from the left along the bottom, says hello, and crawls off to the right. */
-private class CrawlView(context: Context, onDone: () -> Unit) : SnakeView(context, "1", 2f, 7_000f, onDone) {
+private class CrawlView(context: Context, skin: Skin, onDone: () -> Unit) : SnakeView(context, skin, "1", 2f, 7_000f, onDone) {
     private val slowing = DecelerateInterpolator()
     private val speeding = AccelerateInterpolator()
 
@@ -401,8 +451,8 @@ enum class Peek(
     BOTTOM("peek_bottom", 126, Gravity.BOTTOM, 0.75f, 78..118, R.string.nudge_startled, 0.25f, 0.5f, 0.5f, 0.5f, -0.01f),
 }
 
-private class PeekView(context: Context, private val peek: Peek, private val line2: String, onDone: () -> Unit) :
-    SnakeView(context, peek.loop, peek.speed, peek.frames * 1000f / FRAMES_PER_SECOND / peek.speed, onDone) {
+private class PeekView(context: Context, skin: Skin, private val peek: Peek, private val line2: String, onDone: () -> Unit) :
+    SnakeView(context, skin, peek.loop, peek.speed, peek.frames * 1000f / FRAMES_PER_SECOND / peek.speed, onDone) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val picture = frame ?: return
@@ -418,16 +468,18 @@ private class PeekView(context: Context, private val peek: Peek, private val lin
         val from = peek.talk.first * msPerFrame
         if (shownMs < from || shownMs > peek.talk.last * msPerFrame) return
         val head = left + wide * peek.headX
-        val bottom = top + tall * peek.bubbleY
+        // From the top the bubble would be behind the camera hole. There is room for it above the head.
+        val hole = if (peek == Peek.TOP && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) display?.cutout?.safeInsetTop ?: 0 else 0
+        val bottom = top + tall * peek.bubbleY + hole * 0.9f
         val size = pop(from, from + 350f)
         canvas.scale(size, size, head, bottom)
-        drawBubble(canvas, width - side * (1 - peek.bubbleX), bottom, side * 0.7f, context.getString(peek.title), line2, head)
+        drawBubble(canvas, width - side * (1 - peek.bubbleX), bottom, side * 0.7f, context.getString(peek.title), line2, head - hole * 1.1f)
     }
 }
 
 /** Asks for a break: playing with a ball, or still in the [pose] of the warning before it. */
-private class InviteView(context: Context, private val pose: String?, private val line2: String, onDone: () -> Unit) :
-    SnakeView(context, pose ?: "ball", 1f, 15_000f, onDone) {
+private class InviteView(context: Context, skin: Skin, private val pose: String?, private val line2: String, onDone: () -> Unit) :
+    SnakeView(context, skin, pose ?: "ball", 1f, 15_000f, onDone) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val cx = width / 2f
@@ -453,12 +505,13 @@ private class InviteView(context: Context, private val pose: String?, private va
  */
 private class WarningView(
     context: Context,
+    skin: Skin,
     private val pose: String?,
     private val title: String,
     private val line2: String,
     onDone: () -> Unit,
-) : SnakeView(context, pose, 1f, SHOW_MS, onDone) {
-    private val snake by lazy { BitmapFactory.decodeResource(resources, R.drawable.snake_strip) }
+) : SnakeView(context, skin, pose, 1f, SHOW_MS, onDone) {
+    private val snake by lazy { BitmapFactory.decodeResource(resources, skin.strip) }
     private val mesh = FloatArray((COLUMNS + 1) * 2 * 2)
 
     override fun onAttachedToWindow() {
@@ -477,9 +530,9 @@ private class WarningView(
         super.onDraw(canvas)
         val progress = shownMs / SHOW_MS
         val cx = width / 2f
-        val cy = height / 2f
-        // The words above and the hint below need a third more height than the snake is wide.
-        val side = min(width.toFloat(), height / 1.36f)
+        // The ring has its words inside, the later warnings below the snake: held sideways that one moves up.
+        val side = min(width.toFloat(), height / if (pose == null) 1.36f else 1.28f)
+        val cy = if (pose == null) height / 2f else min(height / 2f, height - side * 0.8f)
         val fade = ((progress - 0.9f) / 0.1f).coerceIn(0f, 1f)
         val alpha = (255 * (1f - fade)).toInt()
         canvas.scale(1f - 0.3f * fade, 1f - 0.3f * fade, cx, cy)
@@ -502,8 +555,9 @@ private class WarningView(
         val radius = side * 0.42f
         val rise = pop(0f, 450f)
         drawBadge(canvas, cx, cy, radius, grey = pose == "4", shown = rise, alpha = alpha)
-        drawWords(canvas, title, cx, cy - radius - side * 0.14f, 28f, heavy, CREAM.withAlpha(alpha), side * 0.9f)
-        drawWords(canvas, line2, cx, cy - radius - side * 0.06f, 17f, Typeface.DEFAULT, CREAM.withAlpha(alpha), side * 0.9f)
+        // Below the snake: a notification may pop up above it.
+        drawWords(canvas, title, cx, cy + radius + side * 0.13f, 28f, heavy, CREAM.withAlpha(alpha), side * 0.9f)
+        drawWords(canvas, line2, cx, cy + radius + side * 0.21f, 17f, Typeface.DEFAULT, CREAM.withAlpha(alpha), side * 0.9f)
         frame?.let { picture ->
             val size = min(side * 0.84f / picture.width, side * 0.7f / picture.height) * rise
             val ground = cy + radius * 0.72f
@@ -511,7 +565,7 @@ private class WarningView(
             canvas.drawBitmap(picture, null, RectF(cx - picture.width * size / 2, ground - picture.height * size, cx + picture.width * size / 2, ground), paint)
         }
         // A solid pill: the app underneath may have text right here.
-        val hintY = cy + radius + side * 0.1f
+        val hintY = cy + radius + side * 0.33f
         val letters = fit(hint, 14f, Typeface.DEFAULT, side * 0.8f)
         val half = paint.measureText(hint) / 2 + letters
         paint.color = PLUM.withAlpha(alpha)

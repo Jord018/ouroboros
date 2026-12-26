@@ -42,3 +42,13 @@ fun lastSevenDays(rows: List<ScrollMinute>, today: LocalDate): List<Pair<LocalDa
         val day = today.minusDays(ago)
         day to rows.filter { it.date == day.toString() }.sumOf { it.seconds }
     }
+
+/** One day at each level, then one more, in minutes against the usual limit. */
+private val SampleMinutes = listOf(10, 20, 42, 75, 100, 35)
+
+/**
+ * Demo mode: the six days before today become samples, so every snake can be seen. Today stays real.
+ * Only for the Home screen: nothing is saved, shared or exported.
+ */
+fun withSampleDays(week: List<Pair<LocalDate, Int>>): List<Pair<LocalDate, Int>> =
+    week.mapIndexed { index, day -> SampleMinutes.getOrNull(index)?.let { day.first to it * 60 } ?: day }

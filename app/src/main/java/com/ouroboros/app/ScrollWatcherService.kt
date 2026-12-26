@@ -80,6 +80,7 @@ class ScrollWatcherService : AccessibilityService() {
         val now = SystemClock.elapsedRealtime()
         val continuousMs = tracker.onScroll(feedApp, now, chat)
         Log.d(TAG, "continuous=${continuousMs / 1000}s")
+        snake.skin = skinFor(feedApp)
         if (shouldShowSnake(continuousMs, thresholdMinutes, now, lastShownMs)) {
             warning = nextWarning(warning, continuousMs, now, lastShownMs)
             lastShownMs = now

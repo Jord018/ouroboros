@@ -44,16 +44,20 @@ private val REEL_NOTICE = Regex("""ส่งคลิป Reels ของ [@A-Za-
 /** Written by the app, not by a person, so the model has nothing to judge; it took some of these for work. */
 private fun isReelNotice(text: String): Boolean = REEL_NOTICE.matches(text.trim())
 
+/** Hiding cannot be undone, so it takes more than counting as play does. At this share no work message of our 1000 went. */
+private const val HIDE_BELOW = 0.02
+
 /**
- * May this notification be removed? It does not come back. Only a reel shared in a chat or social app.
- * Anything the model is sure is work, work-related, urgent or from the system stays.
+ * May this notification be removed? It does not come back. Only play the model is very sure of, or a shared
+ * reel, in a chat or social app. Work, work words, unsure, urgent and system notices stay.
  */
 fun canRemove(
     ai: Result, app: String, names: List<String>, text: String, keywords: String,
     category: String?, flags: Int, fullScreen: Boolean,
 ): Boolean =
-    REEL_SHARE.containsMatchIn(text) &&
-        (isReelNotice(text) || !(ai.source == Source.MODEL && ai.label == Label.WORK)) &&
+    (ai.source == Source.MODEL && ai.workProbability <= HIDE_BELOW ||
+        isReelNotice(text) ||
+        REEL_SHARE.containsMatchIn(text) && !(ai.source == Source.MODEL && ai.label == Label.WORK)) &&
         app in CHAT_AND_SOCIAL_APPS && app !in WORK_APPS &&
         !isWorkNotification(app, names.joinToString("\n"), text, keywords) &&
         category !in NEVER_REMOVED_CATEGORIES && flags and NEVER_REMOVED_FLAGS == 0 && !fullScreen

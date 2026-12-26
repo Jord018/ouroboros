@@ -4,6 +4,8 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,18 +101,18 @@ fun NotificationSection(today: LocalDate) {
     }
     val counts by remember(today) { notificationCounts(context, today.toString()) }
         .collectAsStateWithLifecycle(emptyMap())
-    val hide by remember { hideReels(context) }.collectAsStateWithLifecycle(false)
+    val hide by remember { hidePlay(context) }.collectAsStateWithLifecycle(false)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.notif_title), style = MaterialTheme.typography.titleMedium)
         if (access) {
             Text(stringResource(R.string.today), style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CountTile(counts[Label.WORK] ?: 0, R.string.notif_work, Color(0xFFFFDFA8), Modifier.weight(1f))
-                CountTile(counts[Label.FUN] ?: 0, R.string.notif_play, Color(0xFFFFCFDC), Modifier.weight(1f))
-                CountTile(counts[Label.UNSURE] ?: 0, R.string.notif_unsure, Sand, Modifier.weight(1f))
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CountTile(counts[Label.WORK] ?: 0, R.string.notif_work, Color(0xFFFFDFA8), Modifier.weight(1f).fillMaxHeight())
+                CountTile(counts[Label.FUN] ?: 0, R.string.notif_play, Color(0xFFFFCFDC), Modifier.weight(1f).fillMaxHeight())
+                CountTile(counts[Label.UNSURE] ?: 0, R.string.notif_unsure, Sand, Modifier.weight(1f).fillMaxHeight())
             }
-            SwitchRow(stringResource(R.string.hide_reels), hide) { scope.launch { setHideReels(context, it) } }
-            Text(stringResource(R.string.hide_reels_note), style = MaterialTheme.typography.bodySmall, color = Muted)
+            SwitchRow(stringResource(R.string.hide_play), hide) { scope.launch { setHidePlay(context, it) } }
+            Text(stringResource(R.string.hide_play_note), style = MaterialTheme.typography.bodySmall, color = Muted)
         } else {
             var more by rememberSaveable { mutableStateOf(false) }
             Text(stringResource(R.string.notif_explain), style = MaterialTheme.typography.bodyMedium)

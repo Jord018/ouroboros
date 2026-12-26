@@ -68,10 +68,10 @@ suspend fun countNotification(context: Context, date: String, label: Label) {
 }
 
 // A new key on purpose: whoever had snoozing on has not agreed to removal.
-private val HIDE_REELS = booleanPreferencesKey("hide_reels")
+private val HIDE_PLAY = booleanPreferencesKey("hide_play")
 
-fun hideReels(context: Context): Flow<Boolean> = context.settings.data.map { it[HIDE_REELS] ?: false }
+fun hidePlay(context: Context): Flow<Boolean> = context.settings.data.map { it[HIDE_PLAY] ?: false }
 
-suspend fun setHideReels(context: Context, on: Boolean) {
-    context.settings.edit { it[HIDE_REELS] = on }
+suspend fun setHidePlay(context: Context, on: Boolean) {
+    context.settings.edit { it[HIDE_PLAY] = on }
 }

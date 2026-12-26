@@ -6,7 +6,7 @@
     <string name="permission_reads">The app only checks whether you have Instagram, Facebook, TikTok, X or Reddit open and are scrolling. It does not keep your messages or pictures.</string>
     <string name="permission_local">Your data stays on this phone. Nothing leaves unless you share or export it yourself.</string>
     <string name="permission_button">Open accessibility settings</string>
-    <string name="ready_body">Open a feed app and scroll as usual. Notifications arrive normally unless you turn on removing reel notifications.</string>
+    <string name="ready_body">Open a feed app and scroll as usual. Notifications arrive normally unless you turn on hiding play notifications.</string>
     <string name="demo_mode">Demo mode</string>
     <string name="demo_mode_hint">Snake after 30 sec</string>
     <string name="day_and_level">%1$s · Doom Level %2$d</string>
@@ -15,10 +15,12 @@
         <item>Still doing fine</item>
         <item>Getting tired</item>
         <item>Worn out. Rest your eyes?</item>
-        <item>Exhausted. That was a lot of scrolling.</item>
+        <item>Exhausted from scrolling</item>
     </string-array>
     <string name="snake_description">Snake at level %1$d of 4</string>
     <string name="week_title">Last 7 days (minutes)</string>
+    <string name="sample_data">Sample data</string>
+    <string name="sample_days">Demo mode: the six days before today are sample data.</string>
     <string name="preview_hint">Preview · tap the snake for the next level</string>
     <string name="preview_minutes">min scrolled</string>
     <string name="preview_seconds">sec scrolled</string>
@@ -63,7 +65,7 @@
     <string name="notif_play">Play</string>
     <string name="notif_unsure">Unsure</string>
     <string name="notif_explain">AI on this phone sorts notifications into work and play. Text is never saved or sent.</string>
-    <string name="notif_explain_more">Optional. It covers chat, social and work apps only. Titles and text are never saved or sent anywhere. Reel notifications are removed only if you switch that on.</string>
+    <string name="notif_explain_more">Optional. It covers chat, social and work apps only. Titles and text are never saved or sent anywhere. Play notifications are hidden only if you switch that on.</string>
     <string name="show_more">More</string>
     <string name="show_less">Less</string>
     <string name="notif_allow">Allow notification access</string>
@@ -71,8 +73,8 @@
     <string name="pause_banking">Pause to use a banking app</string>
     <string name="paused_toast">Paused. Open Ouroboros to turn the snake back on.</string>
     <string name="shortcut_hint">Tip: set this up once to turn the snake on or off without menus. Settings &gt; Accessibility &gt; Ouroboros &gt; Shortcut &gt; hold both volume keys.</string>
-    <string name="hide_reels">Remove reel notifications from friends</string>
-    <string name="hide_reels_note">Removed notifications do not come back; the reel is still in your chat. It may ring once first, and older messages grouped in the same notification go with it.</string>
+    <string name="hide_play">Hide play notifications</string>
+    <string name="hide_play_note">Only from chat and social apps, and only when the on-device AI is very sure. Work and unsure ones stay. Hidden ones do not come back, but the message is still in its app. It may ring once first.</string>
     <string name="focus_week_title">Focus score, last 7 days</string>
     <string name="share_title">Share, your way</string>
     <string name="share_change">Weekly change</string>
