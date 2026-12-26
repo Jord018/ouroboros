@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import notifai.Label
 
 private val Context.settings by preferencesDataStore("settings")
 private val THRESHOLD_MINUTES = intPreferencesKey("threshold_minutes")
@@ -37,18 +38,33 @@ fun bestScore(context: Context, date: String): Flow<Int> =
 fun bestScores(context: Context, days: List<LocalDate>): Flow<List<Pair<LocalDate, Int>>> =
     context.settings.data.map { saved -> days.map { it to (saved[scoreKey(it.toString())] ?: 0) } }
 
+/** Removes scores and notification counts. The user's choices stay. */
+suspend fun clearHistory(context: Context) {
+    context.settings.edit { saved ->
+        saved.asMap().keys
+            .filter { it.name.startsWith("score_") || it.name.startsWith("notif_") }
+            .forEach { saved.remove(it) }
+    }
+}
+
 suspend fun saveScore(context: Context, date: String, score: Int) {
     context.settings.edit { it[scoreKey(date)] = maxOf(score, it[scoreKey(date)] ?: 0) }
 }
 
-private fun countKey(date: String, work: Boolean) = intPreferencesKey("notif_${if (work) "work" else "other"}_$date")
+private fun countKey(date: String, label: Label) = intPreferencesKey(
+    when (label) {
+        Label.WORK -> "notif_work_$date"
+        Label.FUN -> "notif_other_$date"
+        Label.UNSURE -> "notif_unsure_$date"
+    },
+)
 
-/** Work and other notification counts for one day. Counts only, never their content. */
-fun notificationCounts(context: Context, date: String): Flow<Pair<Int, Int>> =
-    context.settings.data.map { (it[countKey(date, true)] ?: 0) to (it[countKey(date, false)] ?: 0) }
+/** How many notifications of each kind came in one day. Counts only, never their content. */
+fun notificationCounts(context: Context, date: String): Flow<Map<Label, Int>> =
+    context.settings.data.map { saved -> Label.entries.associateWith { saved[countKey(date, it)] ?: 0 } }
 
-suspend fun countNotification(context: Context, date: String, work: Boolean) {
-    context.settings.edit { it[countKey(date, work)] = (it[countKey(date, work)] ?: 0) + 1 }
+suspend fun countNotification(context: Context, date: String, label: Label) {
+    context.settings.edit { it[countKey(date, label)] = (it[countKey(date, label)] ?: 0) + 1 }
 }
 
 // A new key on purpose: whoever had snoozing on has not agreed to removal.

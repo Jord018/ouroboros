@@ -5,6 +5,10 @@ import notifai.Label
 import notifai.Result
 import notifai.Source
 
+/** Daily scroll time for comparing before and after. Nothing but date, app package and seconds. */
+fun toCsv(rows: List<ScrollMinute>): String =
+    "date,app,seconds\n" + rows.joinToString("") { "${it.date},${it.app},${it.seconds}\n" }
+
 private val WORK_APPS = setOf(
     "com.Slack", "com.microsoft.teams", "com.google.android.gm", "com.google.android.apps.dynamite",
     "com.microsoft.office.outlook", "com.atlassian.android.jira.core", "com.linecorp.works.android",
@@ -48,11 +52,11 @@ fun canRemove(
         category !in NEVER_REMOVED_CATEGORIES && flags and NEVER_REMOVED_FLAGS == 0 && !fullScreen
 
 /**
- * The on-device model decides; play only when the result is FUN. When the model was not confident,
- * the app's own rule (work apps and a few work words) can still claim the notification as work.
+ * How a notification is counted. The on-device model decides; when it was not confident, the app's own
+ * rule (work apps and a few work words) can still claim it as work. What is left stays UNSURE.
  */
-fun countsAsWork(ai: Result, app: String, title: String, text: String, keywords: String): Boolean =
-    ai.label != Label.FUN || (ai.source == Source.FALLBACK && isWorkNotification(app, title, text, keywords))
+fun countedAs(ai: Result, app: String, title: String, text: String, keywords: String): Label =
+    if (ai.source == Source.FALLBACK && isWorkNotification(app, title, text, keywords)) Label.WORK else ai.label
 
 /** Work when it comes from a work app, or its title or text mentions one of the [keywords]. */
 fun isWorkNotification(app: String, title: String?, text: String?, keywords: String): Boolean {

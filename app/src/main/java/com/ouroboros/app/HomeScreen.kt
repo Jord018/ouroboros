@@ -360,6 +360,8 @@ fun HomeScreen() {
                     Text(stringResource(R.string.permission_local), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 }
                 ShareSection(rows, scores, today)
+                ExportButton(today)
+                DeleteDataButton()
                 Text(
                     stringResource(R.string.shortcut_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -431,10 +433,10 @@ fun BouncyButton(text: String, onClick: () -> Unit) {
 
 /** Dark text and a clear edge, because Material's grey default looks disabled here. */
 @Composable
-fun SecondaryButton(text: String, onClick: () -> Unit) = OutlinedButton(
+fun SecondaryButton(text: String, color: Color = Ink, onClick: () -> Unit) = OutlinedButton(
     onClick = onClick,
     modifier = Modifier.fillMaxWidth(),
-    colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
+    colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
 ) { Text(text) }
 

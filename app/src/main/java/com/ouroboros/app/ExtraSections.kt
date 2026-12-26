@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import notifai.Label
 
 @Composable
 fun GameSection(today: LocalDate, running: () -> Boolean) {
@@ -58,12 +59,12 @@ fun NotificationSection(today: LocalDate) {
         onPauseOrDispose {}
     }
     val counts by remember(today) { notificationCounts(context, today.toString()) }
-        .collectAsStateWithLifecycle(0 to 0)
+        .collectAsStateWithLifecycle(emptyMap())
     val hide by remember { hideReels(context) }.collectAsStateWithLifecycle(false)
     Section {
         Text(stringResource(R.string.notif_title), style = MaterialTheme.typography.titleMedium)
         if (access) {
-            Text(stringResource(R.string.notif_counts, counts.first, counts.second))
+            Text(stringResource(R.string.notif_counts, counts[Label.WORK] ?: 0, counts[Label.FUN] ?: 0, counts[Label.UNSURE] ?: 0))
             Row(
                 Modifier
                     .fillMaxWidth()

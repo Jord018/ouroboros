@@ -82,8 +82,8 @@ class NotificationCounter : NotificationListenerService() {
         }
         if (!seen.isNew(sbn.key, extras, notification.`when`)) return
         io.launch {
-            val work = countsAsWork(ai, sbn.packageName, title, text, DEFAULT_WORK_KEYWORDS)
-            countNotification(this@NotificationCounter, LocalDate.now().toString(), work)
+            val label = countedAs(ai, sbn.packageName, title, text, DEFAULT_WORK_KEYWORDS)
+            countNotification(this@NotificationCounter, LocalDate.now().toString(), label)
         }
     }
 

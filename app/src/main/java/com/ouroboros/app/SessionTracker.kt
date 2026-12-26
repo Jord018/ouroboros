@@ -28,6 +28,12 @@ class SessionTracker {
     /** False once the pause has been long enough that the next scroll starts a new session. */
     fun isRunning(nowMs: Long): Boolean = lastScroll.let { it != null && nowMs - it <= SCROLL_GAP_MS }
 
+    /** Drops time not yet saved and starts over. */
+    fun forget() {
+        pendingMs.clear()
+        lastScroll = null
+    }
+
     fun pendingTotalMs(): Long = pendingMs.values.sum()
 
     /** Whole seconds not yet saved, per app. The sub-second rest stays for next time. */
