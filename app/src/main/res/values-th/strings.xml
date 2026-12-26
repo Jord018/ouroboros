@@ -41,6 +41,7 @@
     <string name="nudge_peek">จ๊ะเอ๋!</string>
     <string name="nudge_hanging">ว่าไง ยังไถอยู่เหรอ</string>
     <string name="nudge_startled">เอ๊ะ!</string>
+    <string name="nudge_ball">รับนะ!</string>
     <string name="nudge_almost">ใกล้ครบเวลาแล้วนะ</string>
     <string name="nudge_half">ไถมาครึ่งทางแล้ว</string>
     <string name="overlay_line2">พักหน่อยไหม</string>

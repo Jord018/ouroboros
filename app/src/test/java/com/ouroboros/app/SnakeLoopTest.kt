@@ -16,10 +16,12 @@ class SnakeLoopTest {
     @Test
     fun everyLoopHasFramesOfOneSize() {
         // What the overlay can play over an app that has its own snake.
-        val dressed = (Skin.entries - Skin.RAINBOW).flatMap { skin ->
-            (listOf("1", "2", "3", "4", "ball", "startled") + Peek.entries.map { it.loop }).map { skin.folder + it }
-        }
         val assets = ApplicationProvider.getApplicationContext<Context>().assets
+        val dressed = (Skin.entries - Skin.RAINBOW).flatMap { skin ->
+            // The three first pop-ups are for every skin; the later ones only where there are pictures.
+            val peeks = Peek.entries.map { it.loop }.filter { it in FIRST || !assets.list("snake/${skin.folder}$it").isNullOrEmpty() }
+            (listOf("1", "2", "3", "4", "ball", "startled") + peeks).map { skin.folder + it }
+        }
         for (name in Scenes.indices.flatMap { level -> (0L..3L).map { snakePose(level, LocalDate.ofEpochDay(it)) } } + listOf("ball", "heart", "lock", "startled") + Peek.entries.map { it.loop } + dressed) {
             val files = assets.list("snake/$name").orEmpty()
             assertTrue(name, files.size > 24)
@@ -31,5 +33,9 @@ class SnakeLoopTest {
             }
             assertEquals(name, 1, sizes.toSet().size)
         }
+    }
+
+    private companion object {
+        val FIRST = listOf("peek_right", "peek_top", "peek_bottom")
     }
 }

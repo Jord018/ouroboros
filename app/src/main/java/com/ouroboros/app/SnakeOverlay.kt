@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
@@ -74,7 +75,16 @@ class SnakeOverlay(private val service: AccessibilityService) {
             "3" to R.string.overlay_dizzy,
             "4" to R.string.overlay_exhausted,
         )
+
+        /** For each of [NUDGE_AT], the visits that take turns. */
+        val VISITS = listOf(
+            listOf(Visit(), Visit(Peek.TOP), Visit(ball = true), Visit(mirrored = true), Visit(Peek.TOP, mirrored = true)),
+            listOf(Visit(Peek.RIGHT), Visit(Peek.BOTTOM), Visit(Peek.RIGHT, mirrored = true)),
+        )
     }
+
+    /** Peeks over an edge, plays with a ball at the bottom, or else crawls past. [mirrored]: from the other side. */
+    private class Visit(val peek: Peek? = null, val mirrored: Boolean = false, val ball: Boolean = false)
 
     private val windows = service.getSystemService(WindowManager::class.java)
     private var view: View? = null
@@ -84,22 +94,24 @@ class SnakeOverlay(private val service: AccessibilityService) {
     /** Set before [show] or [nudge]: which snake comes. */
     var skin = Skin.RAINBOW
 
-    // How often each nudge has come, so that two animations take turns.
+    // How often each nudge has come, so that its visits take turns.
     private val visits = IntArray(NUDGE_AT.size)
 
     /** A visit at the edge of the screen: 0 halfway, 1 near the limit. Touches go straight through, so scrolling carries on. */
     fun nudge(index: Int) {
         if (view != null) return
-        val second = visits[index]++ % 2 == 1
-        val peek = when {
-            index == 1 -> if (second) Peek.BOTTOM else Peek.RIGHT
-            second -> Peek.TOP
-            else -> null
-        }
+        // A pop-up may have pictures for some skins only: the others skip it.
+        val drawn = VISITS[index].filter { it.peek == null || !service.assets.list("snake/${skin.folder}${it.peek.loop}").isNullOrEmpty() }
+        val visit = drawn[visits[index]++ % drawn.size]
+        val peek = visit.peek
         // The short side, so that a phone held sideways does not get a snake taller than the screen.
         val side = service.resources.displayMetrics.run { min(widthPixels, heightPixels) }
-        val visitor = if (peek == null) CrawlView(service, skin, onDone = ::hide)
-        else PeekView(service, skin, peek, service.getString(if (index == 0) R.string.nudge_half else R.string.nudge_almost), onDone = ::hide)
+        val line2 = service.getString(if (index == 0) R.string.nudge_half else R.string.nudge_almost)
+        val visitor = when {
+            peek != null -> PeekView(service, skin, peek, visit.mirrored, line2, onDone = ::hide)
+            visit.ball -> BallView(service, skin, line2, onDone = ::hide)
+            else -> CrawlView(service, skin, visit.mirrored, line2, onDone = ::hide)
+        }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             (side * VISIT_HEIGHT).toInt(),
@@ -253,17 +265,42 @@ private val ASHES = intArrayOf(0xFF8C84AA.toInt(), 0xFF6E6591.toInt(), 0xFF58508
 
 /**
  * The snake dresses for the app it comes to. [folder] is where its loops are in assets/snake, [strip] is the straight
- * snake for the ring, [rim] the colours around badges and bubbles, from its head to its tail.
+ * snake for the ring, [rim] the colours around badges and bubbles, from its head to its tail. A [tint] (a colour matrix)
+ * dyes the pictures of another skin while drawing, which costs no space in the app.
  */
-enum class Skin(val folder: String, @DrawableRes val strip: Int, val rim: IntArray) {
+enum class Skin(val folder: String, @DrawableRes val strip: Int, val rim: IntArray, val tint: FloatArray? = null) {
     RAINBOW("", R.drawable.snake_strip, intArrayOf(0xFFFFC83D.toInt(), 0xFFF35266.toInt(), 0xFFAB2DB7.toInt(), 0xFF5049DE.toInt())),
     FACEBOOK("fb/", R.drawable.snake_strip_fb, intArrayOf(0xFF7CC0FF.toInt(), 0xFF2F80F5.toInt(), 0xFF1D3F9C.toInt())),
     TIKTOK("tt/", R.drawable.snake_strip_tt, intArrayOf(0xFF7DEBEF.toInt(), 0xFF45464F.toInt(), 0xFFF5304F.toInt())),
+
+    /** TikTok's in black and white. */
+    X(
+        "tt/", R.drawable.snake_strip_tt, intArrayOf(0xFFE7E9EA.toInt(), 0xFF71767B.toInt(), 0xFF16181C.toInt()),
+        floatArrayOf(
+            0.245f, 0.822f, 0.083f, 0f, -8f,
+            0.245f, 0.822f, 0.083f, 0f, -8f,
+            0.245f, 0.822f, 0.083f, 0f, -8f,
+            0f, 0f, 0f, 1f, 0f,
+        ),
+    ),
+
+    /** Facebook's with its blue turned orange; white stays white. */
+    REDDIT(
+        "fb/", R.drawable.snake_strip_fb, intArrayOf(0xFFFFB08A.toInt(), 0xFFFF4500.toInt(), 0xFF8A2000.toInt()),
+        floatArrayOf(
+            0f, 0f, 1f, 0f, 0f,
+            0.5f, 0.7f, -0.2f, 0f, 0f,
+            1.2f, 0.1f, -0.3f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f,
+        ),
+    ),
 }
 
 fun skinFor(app: String) = when (app) {
     "com.facebook.katana" -> Skin.FACEBOOK
     "com.zhiliaoapp.musically", "com.ss.android.ugc.trill" -> Skin.TIKTOK
+    "com.twitter.android" -> Skin.X
+    "com.reddit.frontpage" -> Skin.REDDIT
     else -> Skin.RAINBOW
 }
 
@@ -313,6 +350,24 @@ private abstract class SnakeView(
     }
 
     protected open fun tick(beforeMs: Float) = Unit
+
+    private val dye = skin.tint?.let { ColorMatrixColorFilter(it) }
+
+    /** Whatever [draw] draws with [paint] gets the colours of [skin]. Only for pictures of the snake. */
+    protected fun dyed(alpha: Int = 255, draw: () -> Unit) {
+        paint.alpha = alpha
+        paint.colorFilter = dye
+        draw()
+        paint.colorFilter = null
+    }
+
+    /** The current [frame], or its mirror image in the middle of the view. */
+    protected fun drawSnake(canvas: Canvas, picture: Bitmap, where: RectF, mirrored: Boolean) = dyed {
+        canvas.save()
+        if (mirrored) canvas.scale(-1f, 1f, width / 2f, 0f)
+        canvas.drawBitmap(picture, null, where, paint)
+        canvas.restore()
+    }
 
     /** 0 to 1 while [shownMs] goes from [from] to [to], a little past 1 on the way. */
     protected fun pop(from: Float, to: Float) = OVERSHOOT.getInterpolation(((shownMs - from) / (to - from)).coerceIn(0f, 1f))
@@ -421,8 +476,9 @@ private abstract class SnakeView(
     }
 }
 
-/** Crawls in from the left along the bottom, says hello, and crawls off to the right. */
-private class CrawlView(context: Context, skin: Skin, onDone: () -> Unit) : SnakeView(context, skin, "1", 2f, 7_000f, onDone) {
+/** Crawls in from the left along the bottom, says hello, and crawls off to the right; [mirrored], the other way. */
+private class CrawlView(context: Context, skin: Skin, private val mirrored: Boolean, private val line2: String, onDone: () -> Unit) :
+    SnakeView(context, skin, "1", 2f, 7_000f, onDone) {
     private val slowing = DecelerateInterpolator()
     private val speeding = AccelerateInterpolator()
 
@@ -435,14 +491,36 @@ private class CrawlView(context: Context, skin: Skin, onDone: () -> Unit) : Snak
         val stop = side * 0.1f
         val x = -wide + (stop + wide) * slowing.getInterpolation((shownMs / 1_800f).coerceAtMost(1f)) +
             (width - stop) * speeding.getInterpolation(((shownMs - 5_400f) / 1_600f).coerceIn(0f, 1f))
-        paint.alpha = 255
-        canvas.drawBitmap(picture, null, RectF(x, height - tall, x + wide, height.toFloat()), paint)
+        drawSnake(canvas, picture, RectF(x, height - tall, x + wide, height.toFloat()), mirrored)
         if (shownMs < 1_600f || shownMs > 5_400f) return
-        val head = x + wide * 0.86f
+        val head = (x + wide * 0.86f).let { if (mirrored) width - it else it }
         val bottom = height - tall - side * 0.01f
         val size = pop(1_600f, 1_950f)
         canvas.scale(size, size, head, bottom)
-        drawBubble(canvas, head, bottom, side * 0.8f, context.getString(R.string.nudge_title), context.getString(R.string.nudge_half), head)
+        drawBubble(canvas, head, bottom, side * 0.8f, context.getString(R.string.nudge_title), line2, head)
+    }
+}
+
+/** Comes up at the bottom edge, bounces its ball twice, and sinks away again. */
+private class BallView(context: Context, skin: Skin, private val line2: String, onDone: () -> Unit) :
+    SnakeView(context, skin, "ball", 1f, 6_600f, onDone) {
+    private val sinking = AccelerateInterpolator()
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val picture = frame ?: return
+        val side = height / VISIT_HEIGHT
+        val wide = side * 0.62f
+        val tall = wide * picture.height / picture.width
+        val left = (width - wide) / 2
+        val top = height - tall + tall * (1 - pop(0f, 500f) + sinking.getInterpolation(((shownMs - 6_100f) / 500f).coerceIn(0f, 1f)))
+        drawSnake(canvas, picture, RectF(left, top, left + wide, top + tall), mirrored = false)
+        if (shownMs < 600f || shownMs > 6_000f) return
+        val head = left + wide * 0.16f
+        val bottom = top - side * 0.01f
+        val size = pop(600f, 950f)
+        canvas.scale(size, size, head, bottom)
+        drawBubble(canvas, width / 2f, bottom, side * 0.8f, context.getString(R.string.nudge_ball), line2, head)
     }
 }
 
@@ -459,7 +537,8 @@ enum class Peek(
     BOTTOM("peek_bottom", 126, Gravity.BOTTOM, 0.75f, 78..118, R.string.nudge_startled, 0.25f, 0.5f, 0.5f, 0.5f, -0.01f),
 }
 
-private class PeekView(context: Context, skin: Skin, private val peek: Peek, private val line2: String, onDone: () -> Unit) :
+/** [mirrored]: at the left edge, not the right. */
+private class PeekView(context: Context, skin: Skin, private val peek: Peek, private val mirrored: Boolean, private val line2: String, onDone: () -> Unit) :
     SnakeView(context, skin, peek.loop, peek.speed, peek.frames * 1000f / FRAMES_PER_SECOND / peek.speed, onDone) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
@@ -470,18 +549,18 @@ private class PeekView(context: Context, skin: Skin, private val peek: Peek, pri
         val wide = side * peek.wide
         val tall = wide * picture.height / picture.width
         val top = if (peek == Peek.TOP) 0f else height - tall
-        paint.alpha = 255
-        canvas.drawBitmap(picture, null, RectF(left, top, left + wide, top + tall), paint)
+        drawSnake(canvas, picture, RectF(left, top, left + wide, top + tall), mirrored)
         val msPerFrame = 1000f / FRAMES_PER_SECOND / peek.speed
         val from = peek.talk.first * msPerFrame
         if (shownMs < from || shownMs > peek.talk.last * msPerFrame) return
+        fun placed(x: Float) = if (mirrored) width - x else x
         val head = left + wide * peek.headX
         // From the top the bubble would be behind the camera hole. There is room for it above the head.
         val hole = if (peek == Peek.TOP && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) display?.cutout?.safeInsetTop ?: 0 else 0
         val bottom = top + tall * peek.bubbleY + hole * 0.9f
         val size = pop(from, from + 350f)
-        canvas.scale(size, size, head, bottom)
-        drawBubble(canvas, width - side * (1 - peek.bubbleX), bottom, side * 0.7f, context.getString(peek.title), line2, head - hole * 1.1f)
+        canvas.scale(size, size, placed(head), bottom)
+        drawBubble(canvas, placed(width - side * (1 - peek.bubbleX)), bottom, side * 0.7f, context.getString(peek.title), line2, placed(head - hole * 1.1f))
     }
 }
 
@@ -501,8 +580,7 @@ private class InviteView(context: Context, skin: Skin, private val pose: String?
         val scale = min(side * 0.76f / picture.width, side * 0.56f / picture.height)
         val wide = picture.width * scale
         val ground = cy + radius * 0.72f
-        paint.alpha = 255
-        canvas.drawBitmap(picture, null, RectF(cx - wide / 2, ground - picture.height * scale, cx + wide / 2, ground), paint)
+        drawSnake(canvas, picture, RectF(cx - wide / 2, ground - picture.height * scale, cx + wide / 2, ground), mirrored = false)
     }
 }
 
@@ -569,8 +647,9 @@ private class WarningView(
         frame?.let { picture ->
             val size = min(side * 0.84f / picture.width, side * 0.7f / picture.height) * rise
             val ground = cy + radius * 0.72f
-            paint.alpha = alpha
-            canvas.drawBitmap(picture, null, RectF(cx - picture.width * size / 2, ground - picture.height * size, cx + picture.width * size / 2, ground), paint)
+            dyed(alpha) {
+                canvas.drawBitmap(picture, null, RectF(cx - picture.width * size / 2, ground - picture.height * size, cx + picture.width * size / 2, ground), paint)
+            }
         }
         // A solid pill: the app underneath may have text right here.
         val hintY = cy + radius + side * 0.33f
@@ -604,8 +683,7 @@ private class WarningView(
             mesh[bottom] = x - outX * thick * (1f - SPINE)
             mesh[bottom + 1] = y - outY * thick * (1f - SPINE)
         }
-        paint.alpha = alpha
-        canvas.drawBitmapMesh(snake, COLUMNS, 1, mesh, 0, null, 0, paint)
+        dyed(alpha) { canvas.drawBitmapMesh(snake, COLUMNS, 1, mesh, 0, null, 0, paint) }
     }
 
     private companion object {
