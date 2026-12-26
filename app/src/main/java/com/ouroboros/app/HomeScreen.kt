@@ -454,6 +454,7 @@ fun HomeScreen() {
                         stringResource(R.string.demo_mode), demo, stringResource(R.string.demo_mode_hint),
                     ) { save(if (it) DEMO_THRESHOLD_MINUTES else DEFAULT_THRESHOLD_MINUTES) }
                 }
+                Section { SkinPicker() }
                 Section {
                     ShareSection(rows, scores, today)
                     ExportButton(today)
@@ -474,6 +475,60 @@ fun HomeScreen() {
             }
         } }
     }
+}
+
+/** The colours of the snake that pops up over other apps: one for each app, or always the same. */
+@Composable
+private fun SkinPicker() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val picked by remember { snakeSkin(context) }.collectAsStateWithLifecycle(null)
+    Text(stringResource(R.string.skin_title), style = MaterialTheme.typography.titleMedium)
+    Row(Modifier.fillMaxWidth()) {
+        (listOf(null) + Skin.entries).forEach { skin ->
+            val on = skin == picked
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .selectable(on, role = Role.RadioButton) { scope.launch { setSnakeSkin(context, skin) } }
+                    .padding(vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .border(if (on) 3.dp else 1.dp, if (on) Ink else Sand, CircleShape)
+                        .padding(5.dp)
+                        // By app: a slice of each snake.
+                        .background(
+                            if (skin != null) Brush.linearGradient(skin.rim.map { Color(it) })
+                            else Brush.sweepGradient(Skin.entries.map { Color(it.rim[1]) }),
+                            CircleShape,
+                        ),
+                )
+                Text(
+                    stringResource(
+                        when (skin) {
+                            null -> R.string.skin_by_app
+                            Skin.RAINBOW -> R.string.skin_rainbow
+                            Skin.FACEBOOK -> R.string.skin_blue
+                            Skin.TIKTOK -> R.string.skin_teal
+                            Skin.X -> R.string.skin_mono
+                            Skin.REDDIT -> R.string.skin_orange
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (on) Ink else Muted,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
+                )
+            }
+        }
+    }
+    Text(stringResource(R.string.skin_hint), style = MaterialTheme.typography.bodySmall, color = Muted)
 }
 
 /** The app's own language, from Android 13 on; older phones follow the system. */

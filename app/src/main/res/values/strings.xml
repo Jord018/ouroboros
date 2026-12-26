@@ -29,6 +29,14 @@
     <string name="from_minutes">%1$d min</string>
     <string name="from_seconds">%1$d sec</string>
     <string name="threshold_title">Show the snake after scrolling non-stop</string>
+    <string name="skin_title">Colour of the pop-up snake</string>
+    <string name="skin_by_app">By app</string>
+    <string name="skin_rainbow">Sunset</string>
+    <string name="skin_blue">Blue</string>
+    <string name="skin_teal">Teal</string>
+    <string name="skin_mono">Mono</string>
+    <string name="skin_orange">Orange</string>
+    <string name="skin_hint">“By app” dresses it for the app you are scrolling.</string>
     <string name="today">Today</string>
     <string name="permission_blocked_help">Can\'t turn it on? Go to Settings &gt; Apps &gt; Ouroboros &gt; ⋮ menu &gt; Allow restricted settings</string>
     <string name="overlay_description">Long scroll. Take a break? Tap to close.</string>

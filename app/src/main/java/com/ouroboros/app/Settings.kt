@@ -27,6 +27,16 @@ suspend fun setThresholdMinutes(context: Context, minutes: Int) {
     context.settings.edit { it[THRESHOLD_MINUTES] = minutes }
 }
 
+private val SNAKE_SKIN = stringPreferencesKey("snake_skin")
+
+/** The snake the user picked, or null for the one that goes with each app. */
+fun snakeSkin(context: Context): Flow<Skin?> =
+    context.settings.data.map { saved -> Skin.entries.find { it.name == saved[SNAKE_SKIN] } }
+
+suspend fun setSnakeSkin(context: Context, skin: Skin?) {
+    context.settings.edit { if (skin == null) it.remove(SNAKE_SKIN) else it[SNAKE_SKIN] = skin.name }
+}
+
 const val DEFAULT_WORK_KEYWORDS = "งาน, ประชุม, ด่วน, meeting, deadline, urgent"
 
 private fun scoreKey(date: String) = intPreferencesKey("score_$date")

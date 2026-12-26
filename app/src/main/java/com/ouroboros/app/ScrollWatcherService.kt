@@ -37,13 +37,17 @@ class ScrollWatcherService : AccessibilityService() {
 
     @Volatile
     private var thresholdMinutes = DEFAULT_THRESHOLD_MINUTES
+    private var pickedSkin: Skin? = null
 
     override fun onServiceConnected() {
         running = this
         orientation = resources.configuration.orientation
         Sounds.load(this, R.raw.snake_in, R.raw.snake_bite)
         thresholdWatch?.cancel()
-        thresholdWatch = io.launch { thresholdMinutes(this@ScrollWatcherService).collect { thresholdMinutes = it } }
+        thresholdWatch = io.launch {
+            launch { snakeSkin(this@ScrollWatcherService).collect { pickedSkin = it } }
+            thresholdMinutes(this@ScrollWatcherService).collect { thresholdMinutes = it }
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -83,7 +87,7 @@ class ScrollWatcherService : AccessibilityService() {
         val now = SystemClock.elapsedRealtime()
         val continuousMs = tracker.onScroll(feedApp, now, chat)
         Log.d(TAG, "continuous=${continuousMs / 1000}s")
-        snake.skin = skinFor(feedApp)
+        snake.skin = pickedSkin ?: skinFor(feedApp)
         if (shouldShowSnake(continuousMs, thresholdMinutes, now, lastShownMs)) {
             warning = nextWarning(warning, continuousMs, now, lastShownMs)
             lastShownMs = now

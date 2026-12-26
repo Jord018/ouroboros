@@ -28,6 +28,14 @@
     <string name="from_minutes">%1$d นาที</string>
     <string name="from_seconds">%1$d วิ</string>
     <string name="threshold_title">ให้งูออกมาเมื่อไถต่อเนื่อง</string>
+    <string name="skin_title">สีของงูที่โผล่มา</string>
+    <string name="skin_by_app">ตามแอป</string>
+    <string name="skin_rainbow">รุ้ง</string>
+    <string name="skin_blue">น้ำเงิน</string>
+    <string name="skin_teal">ฟ้าดำ</string>
+    <string name="skin_mono">ขาวดำ</string>
+    <string name="skin_orange">ส้ม</string>
+    <string name="skin_hint">“ตามแอป” คืองูเปลี่ยนสีตามแอปที่กำลังไถ</string>
     <string name="today">วันนี้</string>
     <string name="permission_blocked_help">ถ้าเปิดไม่ได้: ไปที่ ตั้งค่า &gt; แอป &gt; Ouroboros &gt; เมนู ⋮ &gt; อนุญาตการตั้งค่าที่ถูกจำกัด</string>
     <string name="overlay_description">ไถมานานแล้ว พักหน่อยไหม แตะเพื่อปิด</string>
