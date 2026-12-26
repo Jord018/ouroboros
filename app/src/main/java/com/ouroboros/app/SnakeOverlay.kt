@@ -78,8 +78,8 @@ class SnakeOverlay(private val service: AccessibilityService) {
 
         /** For each of [NUDGE_AT], the visits that take turns. */
         val VISITS = listOf(
-            listOf(Visit(), Visit(Peek.TOP), Visit(ball = true), Visit(mirrored = true), Visit(Peek.TOP, mirrored = true)),
-            listOf(Visit(Peek.RIGHT), Visit(Peek.BOTTOM), Visit(Peek.RIGHT, mirrored = true)),
+            listOf(Visit(), Visit(Peek.TOP), Visit(ball = true), Visit(Peek.YAWN), Visit(mirrored = true), Visit(Peek.MOLE), Visit(Peek.TOP, mirrored = true)),
+            listOf(Visit(Peek.RIGHT), Visit(Peek.BOTTOM), Visit(Peek.NO), Visit(Peek.RIGHT, mirrored = true), Visit(Peek.NO, mirrored = true)),
         )
     }
 
@@ -535,6 +535,9 @@ enum class Peek(
     RIGHT("peek_right", 98, Gravity.CENTER, 0.85f, 22..84, R.string.nudge_peek, 0.44f, 0.56f, 0.22f, 0.34f, 0.22f),
     TOP("peek_top", 107, Gravity.TOP, 0.85f, 16..97, R.string.nudge_hanging, 0.38f, 0.6f, 0.2f, 0.34f, 0.5f),
     BOTTOM("peek_bottom", 126, Gravity.BOTTOM, 0.75f, 78..118, R.string.nudge_startled, 0.25f, 0.5f, 0.5f, 0.5f, -0.01f),
+    NO("peek_no", 88, Gravity.CENTER, 0.85f, 10..78, R.string.nudge_no, 0.3f, 0.7f, 0.42f, 0.5f, -0.02f),
+    YAWN("peek_yawn", 105, Gravity.BOTTOM, 0.85f, 14..94, R.string.nudge_yawn, 0.34f, 0.32f, 0.5f, 0.5f, -0.01f),
+    MOLE("peek_mole", 117, Gravity.BOTTOM, 0.85f, 72..108, R.string.nudge_mole, 0.15f, 0.7f, 0.5f, 0.5f, -0.01f),
 }
 
 /** [mirrored]: at the left edge, not the right. */

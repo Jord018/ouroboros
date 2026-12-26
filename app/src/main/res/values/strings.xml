@@ -43,6 +43,9 @@
     <string name="nudge_hanging">Still scrolling?</string>
     <string name="nudge_startled">Oh!</string>
     <string name="nudge_ball">Catch!</string>
+    <string name="nudge_no">Not another one!</string>
+    <string name="nudge_yawn">So sleepy…</string>
+    <string name="nudge_mole">Here I am!</string>
     <string name="nudge_almost">Almost at your limit</string>
     <string name="nudge_half">Halfway to your limit</string>
     <string name="overlay_line2">Take a break?</string>
