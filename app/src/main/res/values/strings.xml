@@ -4,10 +4,10 @@
     <string name="service_description">Checks whether you are scrolling a feed in Instagram, Facebook, TikTok, X or Reddit. The data stays on this phone.</string>
     <string name="permission_title">Let the snake watch your scrolling</string>
     <string name="permission_reads">The app only checks whether you have Instagram, Facebook, TikTok, X or Reddit open and are scrolling. It does not keep your messages or pictures.</string>
-    <string name="permission_local">Everything stays on this phone. The app has no internet permission, so nothing can be sent anywhere.</string>
+    <string name="permission_local">Your data stays on this phone. Nothing leaves unless you share it yourself.</string>
     <string name="permission_button">Open accessibility settings</string>
     <string name="ready_body">Open a feed app and scroll as usual. Notifications arrive normally unless you turn on removing reel notifications.</string>
-    <string name="demo_mode">Demo mode (snake after 1 min)</string>
+    <string name="demo_mode">Demo mode (snake after 30 sec)</string>
     <string name="doom_level">Doom Level %1$d</string>
     <string-array name="doom_moods">
         <item>Long and fresh</item>
@@ -51,7 +51,6 @@
     <string name="notif_counts">Today: %1$d work, %2$d play</string>
     <string name="notif_explain">Optional. An AI running on this phone sorts chat, social and work app notifications into work and play. Titles and text are never saved or sent anywhere. Reel notifications are removed only if you switch that on.</string>
     <string name="notif_allow">Allow notification access</string>
-    <string name="export_csv">Export data as CSV</string>
     <string name="pause_banking">Pause to use a banking app</string>
     <string name="paused_toast">Paused. Open Ouroboros to turn the snake back on.</string>
     <string name="shortcut_hint">Tip: set this up once to turn the snake on or off without menus. Settings &gt; Accessibility &gt; Ouroboros &gt; Shortcut &gt; hold both volume keys.</string>
@@ -72,12 +71,6 @@
     <string name="share_focus_line">Best focus score in the last 7 days: %1$d</string>
     <string name="share_nothing">Nothing is shared until you tick it.</string>
     <string name="share_button">Share</string>
-    <string name="delete_data">Delete my data</string>
-    <string name="delete_title">Delete your data?</string>
-    <string name="delete_body">Scroll history, focus scores and notification counts are erased for good. Settings stay, and files you already exported or shared are not affected.</string>
-    <string name="delete_confirm">Delete</string>
-    <string name="delete_cancel">Cancel</string>
-    <string name="delete_done">Data deleted</string>
     <string name="tab_home">Home</string>
     <string name="tab_focus">Focus</string>
     <string name="tab_settings">Settings</string>

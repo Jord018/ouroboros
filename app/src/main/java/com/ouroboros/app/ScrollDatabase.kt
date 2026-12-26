@@ -33,9 +33,6 @@ interface ScrollDao {
 
     @Query("SELECT * FROM scroll_minute WHERE date >= :date ORDER BY date, app")
     fun since(date: String): Flow<List<ScrollMinute>>
-
-    @Query("DELETE FROM scroll_minute")
-    suspend fun clear()
 }
 
 @Database(entities = [ScrollMinute::class], version = 1, exportSchema = false)

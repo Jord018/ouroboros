@@ -16,14 +16,6 @@ class ExtrasTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
-    fun csvHasAHeaderAndOneLinePerRow() {
-        assertEquals(
-            "date,app,seconds\n2026-12-25,com.instagram.android,90\n",
-            toCsv(listOf(ScrollMinute("2026-12-25", "com.instagram.android", 90))),
-        )
-    }
-
-    @Test
     fun workAppsAndKeywordsMarkANotificationAsWork() {
         val words = "boss, Deadline"
         assertTrue(isWorkNotification("com.Slack", "anyone", "lunch?", words))

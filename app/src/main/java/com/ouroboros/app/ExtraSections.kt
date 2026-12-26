@@ -2,8 +2,6 @@ package com.ouroboros.app
 
 import android.content.Intent
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,10 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @Composable
 fun GameSection(today: LocalDate, running: () -> Boolean) {
@@ -82,28 +77,9 @@ fun NotificationSection(today: LocalDate) {
             Text(stringResource(R.string.hide_reels_note), style = MaterialTheme.typography.bodySmall)
         } else {
             Text(stringResource(R.string.notif_explain), style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(
-                onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.notif_allow)) }
-        }
-    }
-}
-
-@Composable
-fun ExportButton(today: LocalDate) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    // The system file picker: the user chooses where it goes, so no storage permission.
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) scope.launch {
-            val csv = toCsv(ScrollDatabase.get(context).dao().since("").first())
-            withContext(Dispatchers.IO) {
-                context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) }
+            SecondaryButton(stringResource(R.string.notif_allow)) {
+                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             }
         }
-    }
-    OutlinedButton(onClick = { export.launch("ouroboros-$today.csv") }, Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.export_csv))
     }
 }

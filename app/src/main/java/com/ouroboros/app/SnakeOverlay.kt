@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 /** True when it is time for the snake: scrolled long enough, and it has rested since last time. */
 fun shouldShowSnake(continuousMs: Long, thresholdMinutes: Int, nowMs: Long, lastShownMs: Long?): Boolean {
     val restMs = if (thresholdMinutes <= DEMO_THRESHOLD_MINUTES) 60_000L else 5 * 60_000L
-    return continuousMs >= thresholdMinutes * 60_000L && (lastShownMs == null || nowMs - lastShownMs >= restMs)
+    return continuousMs >= thresholdSeconds(thresholdMinutes) * 1_000L && (lastShownMs == null || nowMs - lastShownMs >= restMs)
 }
 
 /** Which warning in a row this is, from 0. Starts over when the last one came before this scroll session. */
@@ -52,7 +52,7 @@ private val NUDGE_AT = listOf(0.5f, 0.85f)
 
 /** How many of [NUDGE_AT] this scroll session has passed; 0 again once the limit is reached and warnings take over. */
 fun nudgesDue(continuousMs: Long, thresholdMinutes: Int): Int {
-    val share = continuousMs / (thresholdMinutes * 60_000f)
+    val share = continuousMs / (thresholdSeconds(thresholdMinutes) * 1_000f)
     return if (share >= 1f) 0 else NUDGE_AT.count { share >= it }
 }
 

@@ -3,10 +3,10 @@
     <string name="service_description">ดูว่ากำลังไถฟีดใน Instagram, Facebook, TikTok, X หรือ Reddit อยู่หรือไม่ ข้อมูลเก็บในเครื่องนี้เท่านั้น</string>
     <string name="permission_title">ให้งูช่วยดูเวลาไถฟีด</string>
     <string name="permission_reads">แอปดูแค่ว่าคุณเปิด Instagram, Facebook, TikTok, X หรือ Reddit และเลื่อนหน้าจออยู่หรือไม่ ไม่เก็บข้อความหรือรูปของคุณ</string>
-    <string name="permission_local">ข้อมูลทั้งหมดอยู่ในเครื่องนี้ แอปไม่มีสิทธิ์ใช้อินเทอร์เน็ต จึงส่งออกไปไหนไม่ได้</string>
+    <string name="permission_local">ข้อมูลอยู่ในเครื่องนี้ ไม่มีอะไรออกไปนอกจากที่คุณเลือกแชร์เอง</string>
     <string name="permission_button">เปิดการตั้งค่าการเข้าถึง</string>
     <string name="ready_body">เปิดแอปฟีดแล้วไถได้เลย การแจ้งเตือนเข้าตามปกติ เว้นแต่คุณเปิดลบแจ้งเตือน reel</string>
-    <string name="demo_mode">โหมดเดโม (งูออกหลังไถ 1 นาที)</string>
+    <string name="demo_mode">โหมดเดโม (งูออกหลังไถ 30 วินาที)</string>
     <string name="doom_level">Doom Level %1$d</string>
     <string-array name="doom_moods">
         <item>งูตัวยาว สดชื่นดี</item>
@@ -50,7 +50,6 @@
     <string name="notif_counts">วันนี้: งาน %1$d, เล่น %2$d</string>
     <string name="notif_explain">ไม่บังคับ AI ที่รันในเครื่องนี้แยกแจ้งเตือนจากแอปแชต โซเชียล และแอปงาน เป็นงานหรือเล่น ไม่เก็บหรือส่งหัวเรื่องและข้อความไปไหน และลบแจ้งเตือน reel เมื่อคุณเปิดเองเท่านั้น</string>
     <string name="notif_allow">อนุญาตให้ดูแจ้งเตือน</string>
-    <string name="export_csv">ส่งออกข้อมูลเป็น CSV</string>
     <string name="pause_banking">หยุดพักเพื่อใช้แอปธนาคาร</string>
     <string name="paused_toast">หยุดพักแล้ว เปิด Ouroboros เพื่อเปิดงูอีกครั้ง</string>
     <string name="shortcut_hint">เคล็ดลับ: ตั้งครั้งเดียวแล้วเปิดปิดงูได้โดยไม่ต้องเข้าเมนู ไปที่ ตั้งค่า &gt; การเข้าถึง &gt; Ouroboros &gt; ทางลัด &gt; กดปุ่มเสียงสองปุ่มค้าง</string>
@@ -71,12 +70,6 @@
     <string name="share_focus_line">คะแนนโฟกัสสูงสุดใน 7 วัน: %1$d</string>
     <string name="share_nothing">ยังไม่มีอะไรถูกแชร์จนกว่าคุณจะติ๊ก</string>
     <string name="share_button">แชร์</string>
-    <string name="delete_data">ลบข้อมูลของฉัน</string>
-    <string name="delete_title">ลบข้อมูลของคุณ?</string>
-    <string name="delete_body">ประวัติการไถ คะแนนโฟกัส และจำนวนแจ้งเตือนจะถูกลบถาวร การตั้งค่ายังอยู่ ไฟล์ที่ส่งออกหรือข้อความที่แชร์ไปแล้วไม่ถูกลบ</string>
-    <string name="delete_confirm">ลบ</string>
-    <string name="delete_cancel">ยกเลิก</string>
-    <string name="delete_done">ลบข้อมูลแล้ว</string>
     <string name="tab_home">หน้าแรก</string>
     <string name="tab_focus">โฟกัส</string>
     <string name="tab_settings">ตั้งค่า</string>

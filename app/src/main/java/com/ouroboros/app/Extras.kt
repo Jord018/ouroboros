@@ -5,10 +5,6 @@ import notifai.Label
 import notifai.Result
 import notifai.Source
 
-/** Daily scroll time for comparing before and after. Nothing but date, app package and seconds. */
-fun toCsv(rows: List<ScrollMinute>): String =
-    "date,app,seconds\n" + rows.joinToString("") { "${it.date},${it.app},${it.seconds}\n" }
-
 private val WORK_APPS = setOf(
     "com.Slack", "com.microsoft.teams", "com.google.android.gm", "com.google.android.apps.dynamite",
     "com.microsoft.office.outlook", "com.atlassian.android.jira.core", "com.linecorp.works.android",

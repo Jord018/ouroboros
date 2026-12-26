@@ -4,13 +4,17 @@ import java.time.LocalDate
 
 /** 0 (fresh) to 4 (worn out): today's scrolling as a share of the threshold: 25, 50, 100, 150 %. */
 fun doomLevel(todaySeconds: Int, thresholdMinutes: Int): Int {
-    val percent = todaySeconds * 100L / (thresholdMinutes * 60L)
+    val percent = todaySeconds * 100L / thresholdSeconds(thresholdMinutes)
     return listOf(25, 50, 100, 150).count { percent >= it }
 }
 
+/** Demo mode's short limit is for today only; with it, every earlier day would look worn out. */
+fun limitForDay(thresholdMinutes: Int, isToday: Boolean): Int =
+    if (thresholdMinutes <= DEMO_THRESHOLD_MINUTES && !isToday) DEFAULT_THRESHOLD_MINUTES else thresholdMinutes
+
 /** [seconds] as a share of the threshold, 0f..1f. */
 fun fillFraction(seconds: Int, thresholdMinutes: Int): Float =
-    (seconds / (thresholdMinutes * 60f)).coerceIn(0f, 1f)
+    (seconds / thresholdSeconds(thresholdMinutes).toFloat()).coerceIn(0f, 1f)
 
 /**
  * How the last seven days compare with the seven before, in percent. Null without an earlier week.

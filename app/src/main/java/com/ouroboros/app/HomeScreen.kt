@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,16 +53,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -148,25 +150,24 @@ fun HomeScreen() {
     val homeScroll = rememberScrollState()
     val focusScroll = rememberScrollState()
     val settingsScroll = rememberScrollState()
-    // Nothing moves by itself while a finger does the moving, so scrolling gets the whole frame.
+    // Snakes stop while the tabs slide. The wave, drawn on the main thread, also stops while the page scrolls.
     fun still(tab: Int) = pager.currentPage == tab && !pager.isScrollInProgress
-    val homeRuns = { still(0) && !homeScroll.isScrollInProgress }
-    val clock = rememberClock(homeRuns)
+    val clock = rememberClock { still(0) && !homeScroll.isScrollInProgress }
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            ShortNavigationBar {
                 TABS.forEachIndexed { index, (label, icon) ->
-                    NavigationBarItem(
+                    ShortNavigationBarItem(
                         selected = pager.targetPage == index,
                         onClick = { open(index) },
                         icon = { Icon(painterResource(icon), contentDescription = null) },
                         label = { Text(stringResource(label)) },
                         // Light grey indicator, so the selected icon stays dark.
-                        colors = NavigationBarItemDefaults.colors(
+                        colors = ShortNavigationBarItemDefaults.colors(
                             selectedIconColor = Ink,
-                            selectedTextColor = Ink,
-                            indicatorColor = Color(0xFFE4E4E8),
+                            selectedTextColorTopIconPosition = Ink,
+                            selectedIndicatorColor = Color(0xFFE4E4E8),
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
@@ -179,11 +180,12 @@ fun HomeScreen() {
         HorizontalPager(pager, beyondViewportPageCount = TABS.lastIndex) { page -> when (page) {
             0 -> {
                 val (day, seconds) = week[selected]
-                val dayLevel = doomLevel(seconds, threshold)
+                val dayLimit = limitForDay(threshold, day == today)
+                val dayLevel = doomLevel(seconds, dayLimit)
                 val background by animateColorAsState(LevelBackground[dayLevel], tween(500), label = "background")
                 val fill by animateColorAsState(LevelFill[dayLevel], tween(500), label = "fill colour")
-                val fraction by animateFloatAsState(fillFraction(seconds, threshold), tween(700), label = "fill")
-                val percent = seconds * 100L / (threshold * 60L)
+                val fraction by animateFloatAsState(fillFraction(seconds, dayLimit), tween(700), label = "fill")
+                val percent = seconds * 100L / thresholdSeconds(dayLimit)
                 val locale = LocalConfiguration.current.locales[0]
                 val date = remember(day, locale) { DateTimeFormatter.ofPattern("EEEE d MMMM", locale).format(day) }
                 val dayName = remember(locale) { DateTimeFormatter.ofPattern("EE", locale) }
@@ -247,13 +249,14 @@ fun HomeScreen() {
                                     textAlign = TextAlign.Center,
                                 )
                                 Spacer(Modifier.weight(1f))
-                                LivingSnake(dayLevel, Modifier.fillMaxWidth().height(snakeHeight), homeRuns)
+                                LivingSnake(dayLevel, Modifier.fillMaxWidth().height(snakeHeight)) { still(0) }
                                 Spacer(Modifier.weight(1f))
                                 BouncyButton(stringResource(R.string.take_break)) {
                                     context.startActivity(Intent(context, GameActivity::class.java))
                                 }
                                 Row(Modifier.fillMaxWidth().selectableGroup()) {
                                     week.forEachIndexed { index, (weekDay, value) ->
+                                        val limit = limitForDay(threshold, weekDay == today)
                                         Column(
                                             Modifier
                                                 .weight(1f)
@@ -273,8 +276,8 @@ fun HomeScreen() {
                                                     Modifier
                                                         .align(Alignment.BottomCenter)
                                                         .fillMaxWidth()
-                                                        .fillMaxHeight(fillFraction(value, threshold))
-                                                        .background(LevelFill[doomLevel(value, threshold)]),
+                                                        .fillMaxHeight(fillFraction(value, limit))
+                                                        .background(LevelFill[doomLevel(value, limit)]),
                                                 )
                                                 Text("${value / 60}", style = MaterialTheme.typography.labelMedium, color = Ink)
                                             }
@@ -296,15 +299,12 @@ fun HomeScreen() {
                                 Text(stringResource(R.string.week_title), style = MaterialTheme.typography.titleMedium)
                                 WeekChart(week, unit = 60, floor = 60)
                             }
-                            OutlinedButton(
-                                onClick = {
-                                    ScrollWatcherService.pause()
-                                    Toast.makeText(context, R.string.paused_toast, Toast.LENGTH_LONG).show()
-                                    // Leaving also means the next launch re-checks and shows how to turn it back on.
-                                    (context as? Activity)?.finishAndRemoveTask()
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) { Text(stringResource(R.string.pause_banking)) }
+                            SecondaryButton(stringResource(R.string.pause_banking)) {
+                                ScrollWatcherService.pause()
+                                Toast.makeText(context, R.string.paused_toast, Toast.LENGTH_LONG).show()
+                                // Leaving also means the next launch re-checks and shows how to turn it back on.
+                                (context as? Activity)?.finishAndRemoveTask()
+                            }
                             Text(
                                 stringResource(R.string.ready_body),
                                 style = MaterialTheme.typography.bodySmall,
@@ -318,7 +318,7 @@ fun HomeScreen() {
                 Modifier.fillMaxSize().padding(padding).verticalScroll(focusScroll).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                GameSection(today) { still(1) && !focusScroll.isScrollInProgress }
+                GameSection(today) { still(1) }
                 Section {
                     Text(stringResource(R.string.focus_week_title), style = MaterialTheme.typography.titleMedium)
                     if (scores.isNotEmpty()) WeekChart(scores, unit = 1, floor = 10)
@@ -355,13 +355,11 @@ fun HomeScreen() {
                         Switch(checked = demo, onCheckedChange = null)
                     }
                 }
-                ShareSection(rows, scores, today)
-                ExportButton(today)
-                DeleteDataButton()
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SnakeLoop("lock", Modifier.size(112.dp, 72.dp)) { still(2) && !settingsScroll.isScrollInProgress }
+                    SnakeLoop("lock", Modifier.size(112.dp, 72.dp)) { still(2) }
                     Text(stringResource(R.string.permission_local), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 }
+                ShareSection(rows, scores, today)
                 Text(
                     stringResource(R.string.shortcut_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -430,6 +428,15 @@ fun BouncyButton(text: String, onClick: () -> Unit) {
         interactionSource = touches,
     ) { Text(text) }
 }
+
+/** Dark text and a clear edge, because Material's grey default looks disabled here. */
+@Composable
+fun SecondaryButton(text: String, onClick: () -> Unit) = OutlinedButton(
+    onClick = onClick,
+    modifier = Modifier.fillMaxWidth(),
+    colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+) { Text(text) }
 
 @Composable
 fun Section(

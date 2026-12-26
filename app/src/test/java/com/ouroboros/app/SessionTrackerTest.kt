@@ -1,6 +1,8 @@
 package com.ouroboros.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SessionTrackerTest {
@@ -25,6 +27,23 @@ class SessionTrackerTest {
         // Seen on the demo phone: 28 s between two swipes while one clip played.
         tracker.onScroll("ig", 0, chat = false)
         assertEquals(28_000L, tracker.onScroll("ig", 28_000, chat = false))
+    }
+
+    @Test
+    fun watchingOneClipAfterASingleSwipeReachesAMinute() {
+        for (second in 0L..59L) tracker.onScroll("ig", second * 1_000, chat = false)
+        assertEquals(60_000L, tracker.onScroll("ig", 60_000, chat = false))
+        assertEquals(mapOf("ig" to 60), tracker.drain())
+    }
+
+    @Test
+    fun runsUntilALongPauseOrAChat() {
+        assertFalse(tracker.isRunning(0))
+        tracker.onScroll("ig", 0, chat = false)
+        assertTrue(tracker.isRunning(SCROLL_GAP_MS))
+        assertFalse(tracker.isRunning(SCROLL_GAP_MS + 1))
+        tracker.onScroll("ig", 1_000, chat = true)
+        assertFalse(tracker.isRunning(1_000))
     }
 
     @Test

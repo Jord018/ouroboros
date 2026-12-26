@@ -12,6 +12,13 @@ class DoomTest {
     }
 
     @Test
+    fun demoModeJudgesOnlyTodayByItsShortLimit() {
+        assertEquals(DEMO_THRESHOLD_MINUTES, limitForDay(DEMO_THRESHOLD_MINUTES, isToday = true))
+        assertEquals(DEFAULT_THRESHOLD_MINUTES, limitForDay(DEMO_THRESHOLD_MINUTES, isToday = false))
+        assertEquals(30, limitForDay(30, isToday = false))
+    }
+
+    @Test
     fun weekHasSevenDaysWithAppsAddedUpAndGapsAsZero() {
         val today = LocalDate.parse("2026-12-26")
         val rows = listOf(

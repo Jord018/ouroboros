@@ -5,10 +5,12 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +25,8 @@ class ScrollWatcherService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val saveAfterPause = Runnable { save() }
+    private val watchClip = Runnable { countWatching() }
+    private var feedApp = ""
     private val snake by lazy { SnakeOverlay(this) }
     private var lastShownMs: Long? = null
     private var warning = 0
@@ -47,9 +51,32 @@ class ScrollWatcherService : AccessibilityService() {
         Log.d(TAG, "$app ${AccessibilityEvent.eventTypeToString(event.eventType)} class=$className viewId=$viewId")
         if (event.eventType != AccessibilityEvent.TYPE_VIEW_SCROLLED) return
 
+        feedApp = app
+        count(isChatScreen(app, className, viewId))
+        watchAgainSoon()
+    }
+
+    /** A clip that just plays sends no events, so look every second whether the user is still there. */
+    private fun countWatching() {
+        if (isWatching()) count(chat = false)
+        watchAgainSoon()
+    }
+
+    private fun watchAgainSoon() {
+        handler.removeCallbacks(watchClip)
+        if (tracker.isRunning(SystemClock.elapsedRealtime())) handler.postDelayed(watchClip, WATCH_EVERY_MS)
+    }
+
+    /** The feed app is in front, the screen is on, and nobody is typing (a chat or a comment). Reads no text. */
+    private fun isWatching(): Boolean =
+        getSystemService(PowerManager::class.java).isInteractive &&
+            rootInActiveWindow?.packageName?.toString() == feedApp &&
+            findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.isEditable != true
+
+    private fun count(chat: Boolean) {
         // elapsedRealtime keeps running while the phone sleeps, so a nap reads as a long pause.
         val now = SystemClock.elapsedRealtime()
-        val continuousMs = tracker.onScroll(app, now, isChatScreen(app, className, viewId))
+        val continuousMs = tracker.onScroll(feedApp, now, chat)
         Log.d(TAG, "continuous=${continuousMs / 1000}s")
         if (shouldShowSnake(continuousMs, thresholdMinutes, now, lastShownMs)) {
             warning = nextWarning(warning, continuousMs, now, lastShownMs)
@@ -70,6 +97,7 @@ class ScrollWatcherService : AccessibilityService() {
 
     override fun onDestroy() {
         running = null
+        handler.removeCallbacks(watchClip)
         handler.removeCallbacks(saveAfterPause)
         thresholdWatch?.cancel()
         snake.hide()
@@ -97,13 +125,9 @@ class ScrollWatcherService : AccessibilityService() {
             running?.disableSelf()
         }
 
-        /** So that deleted history does not come back with the next save. */
-        fun forgetUnsaved() {
-            running?.tracker?.forget()
-        }
-
         private const val TAG = "ScrollWatcher"
         private const val SAVE_EVERY_MS = 60_000L
+        private const val WATCH_EVERY_MS = 1_000L
     }
 }
 

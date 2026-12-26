@@ -16,6 +16,9 @@ private val THRESHOLD_MINUTES = intPreferencesKey("threshold_minutes")
 const val DEFAULT_THRESHOLD_MINUTES = 60
 const val DEMO_THRESHOLD_MINUTES = 1
 
+/** The limit in seconds. Demo mode is saved as 1 minute, but its limit is 30 seconds. */
+fun thresholdSeconds(minutes: Int): Int = if (minutes <= DEMO_THRESHOLD_MINUTES) 30 else minutes * 60
+
 fun thresholdMinutes(context: Context): Flow<Int> =
     context.settings.data.map { it[THRESHOLD_MINUTES] ?: DEFAULT_THRESHOLD_MINUTES }
 
@@ -33,15 +36,6 @@ fun bestScore(context: Context, date: String): Flow<Int> =
 /** Best score of each of [days], 0 where the game was not played. */
 fun bestScores(context: Context, days: List<LocalDate>): Flow<List<Pair<LocalDate, Int>>> =
     context.settings.data.map { saved -> days.map { it to (saved[scoreKey(it.toString())] ?: 0) } }
-
-/** Removes scores and notification counts. The user's choices stay. */
-suspend fun clearHistory(context: Context) {
-    context.settings.edit { saved ->
-        saved.asMap().keys
-            .filter { it.name.startsWith("score_") || it.name.startsWith("notif_") }
-            .forEach { saved.remove(it) }
-    }
-}
 
 suspend fun saveScore(context: Context, date: String, score: Int) {
     context.settings.edit { it[scoreKey(date)] = maxOf(score, it[scoreKey(date)] ?: 0) }

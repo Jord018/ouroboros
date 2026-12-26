@@ -27,6 +27,14 @@ class ShouldShowSnakeTest {
     }
 
     @Test
+    fun demoModeWarnsAfterThirtySeconds() {
+        assertFalse(shouldShowSnake(29_999, DEMO_THRESHOLD_MINUTES, nowMs = 0, lastShownMs = null))
+        assertTrue(shouldShowSnake(30_000, DEMO_THRESHOLD_MINUTES, nowMs = 0, lastShownMs = null))
+        assertEquals(1, nudgesDue(15_000, DEMO_THRESHOLD_MINUTES))
+        assertEquals(1f, fillFraction(30, DEMO_THRESHOLD_MINUTES), 0f)
+    }
+
+    @Test
     fun warningsGrowOnlyWithinOneScrollSession() {
         assertEquals(0, nextWarning(3, 60 * minute, nowMs = 100 * minute, lastShownMs = null))
         assertEquals(1, nextWarning(0, 65 * minute, nowMs = 100 * minute, lastShownMs = 95 * minute))
